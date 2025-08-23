@@ -35,6 +35,9 @@ body {
   border-radius: 1rem;
   margin-bottom: 3rem;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+  /* hide for now */
+  display:none;
 }
 
 .game-title {
@@ -58,6 +61,8 @@ body {
   display: block;
   overflow: visible;
   display: flex;
+
+  flex-wrap: wrap;      /* allows multiple rows */
   justify-content: center;
   align-items: center;
 }
@@ -65,13 +70,12 @@ body {
 /* Player card styles (vodbox inspired) */
 .player {
   width: 205px;
-  margin: 0 auto;
+  margin: 2em auto;
   /* position: absolute; */
   transition: transform 2s cubic-bezier(0.4, 0.0, 0.2, 1);
 }
 
 .player-rank {
-  /* position: absolute; */
   top: -30px;
   left: 50%;
   transform: translateX(-50%);
@@ -88,6 +92,9 @@ body {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
   z-index: 10;
   transition: all 0.3s ease;
+
+  /* hide for now */
+  display:none;
 }
 
 .rank-changing {
@@ -117,7 +124,23 @@ body {
   cursor: pointer;
   transition: transform 2s cubic-bezier(0.4, 0.0, 0.2, 1);
   position: relative;
+
+  --i: 0;
+  animation-delay: calc(var(--i) * -1.25s);
 }
+
+.player:nth-child(1) .frame-container{ --i: 0; }
+.player:nth-child(2) .frame-container{ --i: 1; }
+.player:nth-child(3) .frame-container{ --i: 2; }
+.player:nth-child(4) .frame-container{ --i: 3; }
+.player:nth-child(5) .frame-container{ --i: 4; }
+.player:nth-child(6) .frame-container{ --i: 5; }
+.player:nth-child(7) .frame-container{ --i: 6; }
+.player:nth-child(8) .frame-container{ --i: 7; }
+.player:nth-child(9) .frame-container{ --i: 8; }
+.player:nth-child(10) .frame-container{ --i: 9; }
+
+
 .frame-container:before {
   content: '';
   background: url("/shared/images/frame.png") center/cover no-repeat;
@@ -166,7 +189,7 @@ body {
 
 /* Frame sizing */
 .frame-container.larger {
-  transform: scale(1.2);
+  transform: scale(1.2);  /* 20% larger for the leader */
 }
 
 .frame-container.large {
@@ -212,6 +235,11 @@ body {
 }
 
 /* Player state animations */
+.player.leader {
+  transform: scale(1.2);  /* Scale the entire leader element by 20% */
+  z-index: 10;  /* Ensure leader appears above others */
+}
+
 .player.leader .player-rank {
   background: linear-gradient(135deg, #FFD700, #FFA500);
   transform: translateX(-50%) scale(1.2);
@@ -245,22 +273,6 @@ body {
   0% { transform: translateY(0); }
   50% { transform: translateY(30px); }
   100% { transform: translateY(0); }
-}
-
-/* Task info bar */
-.task-info {
-  position: fixed;
-  bottom: 3rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.95);
-  padding: 1.5rem 3rem;
-  border-radius: 3rem;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  animation: slideUp 0.5s ease;
 }
 
 @keyframes slideUp {
@@ -472,8 +484,7 @@ body {
 }
 
 /* Dark theme overrides */
-[data-theme="dark"] .scoreboard-header,
-[data-theme="dark"] .task-info {
+[data-theme="dark"] .scoreboard-header{
   background: rgba(30, 30, 30, 0.95);
   color: #e0e0e0;
 }

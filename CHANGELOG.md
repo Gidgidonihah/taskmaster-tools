@@ -2,6 +2,52 @@
 
 All notable changes to the TM-Tools project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Fixed score calculation issue where player total scores were showing as 0
+- Changed from storing total_score in database to calculating it dynamically
+- Updated all queries and methods to compute totals on-the-fly from individual task scores
+- This ensures scores are always accurate and eliminates synchronization issues
+
+## [2.1.0] - 2025-08-23
+
+### Added - Enhanced Animations System
+- **Enhanced Animation System**: Faithful recreation of vodbox/tm-scoreboard animations
+  - `animations-enhanced.js`: Complete animation system with exact timing from original
+  - Smooth score count-up with exact easing function: `t < 0.5 ? 2*t*t : -1+(4-2*t)*t`
+  - Player reordering with 1-second delay and smooth cubic-bezier transitions
+  - Frame scaling for leaders (1.3x for single leader, 1.15x for multiple leaders)
+  - Celebration animations for task winners with bounce and glow effects
+  - Game winner special animations with center positioning
+  - Movement indicators showing rank changes with up/down arrows
+  - Confetti effects for celebrations
+
+### Added - Enhanced Scoreboard Implementation
+- **Enhanced Scoreboard**: Complete rewrite for better animation integration
+  - `scoreboard-enhanced.js`: Improved scoreboard with proper state management
+  - Separate initial render vs update logic for smooth animations
+  - Player element caching for efficient updates
+  - Proper WebSocket event handling for all game events
+  - Connection status indicator with visual feedback
+  - Preference persistence (theme, sound settings)
+
+### Added - Enhanced Styling
+- **Enhanced CSS**: Exact recreation of vodbox visual style
+  - `scoreboard-enhanced.css`: Complete styling matching original
+  - Floating frame animation with 8-second cycle
+  - Exact player dimensions (275px spacing, 30px offset)
+  - Responsive design with scaling for different screen sizes
+  - Dark/light theme support
+  - Mobile-optimized layout for small screens
+
+### Technical Improvements
+- Animation performance optimized with `will-change` and hardware acceleration
+- Proper animation state management to prevent conflicts
+- Smooth transitions using cubic-bezier easing
+- Frame-perfect timing matching original implementation
+- Efficient DOM manipulation with element caching
+
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -171,6 +217,11 @@ The application is now functional and ready for testing:
 4. Access at http://localhost:3000
 
 ## [Unreleased]
+
+### Changed
+- Reversed player display order: highest score now appears on the right, lowest on the left
+- Leader (player with highest score) is now scaled 20% larger for better visibility
+- Updated rank numbering to correctly show #1 for the player with the highest score
 
 ### Still To Be Added
 - Actual font files (veteran_typewriter.woff2)

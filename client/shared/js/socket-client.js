@@ -51,7 +51,7 @@ class SocketClient {
 
         // Set up event listeners
         this.setupBaseListeners(resolve, reject);
-        
+
         // Start heartbeat monitoring
         this.startHeartbeat();
 
@@ -71,7 +71,7 @@ class SocketClient {
       console.log('Socket connected:', this.socket.id);
       this.connected = true;
       this.reconnectAttempts = 0;
-      
+
       // Clear connection timeout
       if (this.connectionTimeout) {
         clearTimeout(this.connectionTimeout);
@@ -80,13 +80,13 @@ class SocketClient {
 
       // Rejoin rooms after reconnection
       this.rejoinRooms();
-      
+
       // Process any pending emissions
       this.processPendingEmissions();
-      
+
       // Trigger any registered connect handlers
       this.triggerHandlers('connect', this.socket.id);
-      
+
       if (resolveConnection) {
         resolveConnection(this.socket);
       }
@@ -96,13 +96,13 @@ class SocketClient {
     this.socket.on('disconnect', (reason) => {
       console.log('Socket disconnected:', reason);
       this.connected = false;
-      
+
       // Stop heartbeat monitoring
       this.stopHeartbeat();
-      
+
       // Trigger disconnect handlers
       this.triggerHandlers('disconnect', reason);
-      
+
       // Handle reconnection based on reason
       if (reason === 'io server disconnect') {
         // Server initiated disconnect, reconnect manually
@@ -115,16 +115,16 @@ class SocketClient {
     this.socket.on('connect_error', (error) => {
       console.error('Socket connection error:', error.message);
       this.reconnectAttempts++;
-      
+
       if (this.reconnectAttempts >= this.maxReconnectAttempts) {
         console.error('Max reconnection attempts reached');
         this.triggerHandlers('max_reconnect_failed', error);
-        
+
         if (rejectConnection) {
           rejectConnection(error);
         }
       }
-      
+
       this.triggerHandlers('connect_error', error);
     });
 
@@ -163,7 +163,7 @@ class SocketClient {
     this.pingInterval = setInterval(() => {
       if (this.connected) {
         const now = Date.now();
-        
+
         // Check if we've received a pong recently
         if (now - this.lastPong > 60000) {
           console.warn('Socket connection appears stale, reconnecting...');
@@ -193,30 +193,30 @@ class SocketClient {
   disconnect() {
     if (this.socket) {
       console.log('Disconnecting socket...');
-      
+
       // Stop heartbeat
       this.stopHeartbeat();
-      
+
       // Clear all timers
       if (this.connectionTimeout) {
         clearTimeout(this.connectionTimeout);
         this.connectionTimeout = null;
       }
-      
+
       // Leave all rooms
       this.rooms.clear();
-      
+
       // Remove all listeners to prevent memory leaks
       this.socket.removeAllListeners();
-      
+
       // Disconnect socket
       this.socket.disconnect();
       this.socket = null;
       this.connected = false;
-      
+
       // Clear pending emissions
       this.pendingEmissions = [];
-      
+
       console.log('Socket disconnected and cleaned up');
     }
   }
@@ -241,7 +241,7 @@ class SocketClient {
     }
 
     this.rooms.add(room);
-    
+
     if (this.connected && this.socket) {
       this.socket.emit('join-room', room);
       console.log(`Joined room: ${room}`);
@@ -261,7 +261,7 @@ class SocketClient {
     }
 
     this.rooms.delete(room);
-    
+
     if (this.connected && this.socket) {
       this.socket.emit('leave-room', room);
       console.log(`Left room: ${room}`);
@@ -280,7 +280,7 @@ class SocketClient {
 
     const room = `game-${gameId}`;
     this.rooms.add(room);
-    
+
     if (this.connected && this.socket) {
       this.socket.emit('join-game', gameId);
       console.log(`Joined game: ${gameId}`);
@@ -306,7 +306,7 @@ class SocketClient {
 
     const room = `game-${gameId}`;
     this.rooms.delete(room);
-    
+
     if (this.connected && this.socket) {
       this.socket.emit('leave-game', gameId);
       console.log(`Left game: ${gameId}`);
@@ -319,7 +319,7 @@ class SocketClient {
   rejoinRooms() {
     if (this.rooms.size > 0 && this.connected && this.socket) {
       console.log('Rejoining rooms after reconnection...');
-      
+
       this.rooms.forEach(room => {
         if (room.startsWith('game-')) {
           const gameId = room.replace('game-', '');
@@ -337,10 +337,10 @@ class SocketClient {
   processPendingEmissions() {
     if (this.pendingEmissions.length > 0 && this.connected && this.socket) {
       console.log(`Processing ${this.pendingEmissions.length} pending emissions...`);
-      
+
       const emissions = [...this.pendingEmissions];
       this.pendingEmissions = [];
-      
+
       emissions.forEach(({ event, data }) => {
         this.socket.emit(event, data);
       });
@@ -375,9 +375,9 @@ class SocketClient {
     if (!this.eventHandlers.has(event)) {
       this.eventHandlers.set(event, new Set());
     }
-    
+
     this.eventHandlers.get(event).add(handler);
-    
+
     if (this.socket) {
       this.socket.on(event, handler);
     }
@@ -403,7 +403,7 @@ class SocketClient {
     if (this.eventHandlers.has(event)) {
       this.eventHandlers.get(event).delete(handler);
     }
-    
+
     if (this.socket) {
       this.socket.off(event, handler);
     }
@@ -416,27 +416,27 @@ class SocketClient {
   removeAllListeners(event) {
     if (event) {
       this.eventHandlers.delete(event);
-      
+
       if (this.socket) {
         this.socket.removeAllListeners(event);
       }
     } else {
       // Remove all event handlers
       this.eventHandlers.clear();
-      
+
       if (this.socket) {
         // Preserve base listeners
         const baseEvents = ['connect', 'disconnect', 'connect_error', 'reconnect', 'reconnect_attempt', 'error', 'pong'];
-        
+
         // Get current base handlers
         const baseHandlers = {};
         baseEvents.forEach(evt => {
           baseHandlers[evt] = this.socket.listeners(evt);
         });
-        
+
         // Remove all listeners
         this.socket.removeAllListeners();
-        
+
         // Restore base listeners
         Object.keys(baseHandlers).forEach(evt => {
           baseHandlers[evt].forEach(handler => {
@@ -485,24 +485,24 @@ class SocketClient {
    */
   destroy() {
     console.log('Destroying socket client...');
-    
+
     // Stop heartbeat
     this.stopHeartbeat();
-    
+
     // Clear all timers
     if (this.connectionTimeout) {
       clearTimeout(this.connectionTimeout);
       this.connectionTimeout = null;
     }
-    
+
     // Disconnect socket
     this.disconnect();
-    
+
     // Clear all data
     this.eventHandlers.clear();
     this.rooms.clear();
     this.pendingEmissions = [];
-    
+
     console.log('Socket client destroyed');
   }
 }

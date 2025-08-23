@@ -61,28 +61,28 @@ router.put('/:scoreId', auth, async (req, res, next) => {
   try {
     const { score, bonus_points } = req.body;
     const scoreObj = await Score.findById(req.params.scoreId);
-    
+
     if (!scoreObj) {
       return res.status(404).json({ error: 'Score not found' });
     }
 
     await scoreObj.update(score, bonus_points);
-    
+
     // Get game ID for socket emit
     const task = await Task.findById(scoreObj.task_id);
-    
+
     // Emit socket event
     const io = req.app.get('io');
     if (io && task) {
       const Score = require('../models/score');
       const Game = require('../models/game');
-      
+
       const game = await Game.findById(task.game_id);
       const scoreboard = await game.getScoreboard();
-      
+
       io.to(`game-${task.game_id}`).emit('score-update', scoreboard);
     }
-    
+
     res.json(scoreObj.toJSON());
   } catch (error) {
     next(error);
@@ -93,27 +93,27 @@ router.put('/:scoreId', auth, async (req, res, next) => {
 router.delete('/:scoreId', auth, async (req, res, next) => {
   try {
     const score = await Score.findById(req.params.scoreId);
-    
+
     if (!score) {
       return res.status(404).json({ error: 'Score not found' });
     }
 
     // Get game ID for socket emit
     const task = await Task.findById(score.task_id);
-    
+
     await score.delete();
-    
+
     // Emit socket event
     const io = req.app.get('io');
     if (io && task) {
       const Game = require('../models/game');
-      
+
       const game = await Game.findById(task.game_id);
       const scoreboard = await game.getScoreboard();
-      
+
       io.to(`game-${task.game_id}`).emit('score-update', scoreboard);
     }
-    
+
     res.json({ success: true });
   } catch (error) {
     next(error);
@@ -124,29 +124,29 @@ router.delete('/:scoreId', auth, async (req, res, next) => {
 router.post('/batch', auth, async (req, res, next) => {
   try {
     const { taskId, scores } = req.body;
-    
+
     if (!taskId || !scores || !Array.isArray(scores)) {
-      return res.status(400).json({ 
-        error: 'taskId and scores array are required' 
+      return res.status(400).json({
+        error: 'taskId and scores array are required'
       });
     }
 
     const results = await Score.batchUpdate(taskId, scores);
-    
+
     // Get game ID for socket emit
     const task = await Task.findById(taskId);
-    
+
     // Emit socket event
     const io = req.app.get('io');
     if (io && task) {
       const Game = require('../models/game');
-      
+
       const game = await Game.findById(task.game_id);
       const scoreboard = await game.getScoreboard();
-      
+
       io.to(`game-${task.game_id}`).emit('score-update', scoreboard);
     }
-    
+
     res.json(results);
   } catch (error) {
     next(error);

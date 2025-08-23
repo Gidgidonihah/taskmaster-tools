@@ -184,14 +184,15 @@ class Score {
         p.id as player_id,
         p.name as player_name,
         p.image_path,
-        p.total_score,
+        COALESCE(SUM(s.score + COALESCE(s.bonus_points, 0)), 0) as total_score,
         COUNT(DISTINCT s.task_id) as tasks_completed,
-        RANK() OVER (ORDER BY p.total_score DESC) as rank
+        RANK() OVER (ORDER BY COALESCE(SUM(s.score + COALESCE(s.bonus_points, 0)), 0) DESC) as rank
       FROM players p
       LEFT JOIN scores s ON p.id = s.player_id
+      LEFT JOIN tasks t ON s.task_id = t.id
       WHERE p.game_id = ?
-      GROUP BY p.id, p.name, p.image_path, p.total_score
-      ORDER BY p.total_score DESC, p.name ASC
+      GROUP BY p.id, p.name, p.image_path
+      ORDER BY total_score DESC, p.name ASC
     `;
     
     return database.all(sql, [gameId]);

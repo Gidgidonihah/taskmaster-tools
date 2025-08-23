@@ -145,6 +145,7 @@ class Scoreboard {
   }
 
   updateScoreboard(scoreboard) {
+    console.log('Scoreboard updated:', scoreboard);
     this.gameData = scoreboard.game;
     this.players = scoreboard.players || [];
     this.tasks = scoreboard.tasks || [];
@@ -166,11 +167,6 @@ class Scoreboard {
 
     // Update players display
     this.renderPlayers();
-
-    // Update task info if there are tasks
-    if (this.tasks.length > 0) {
-      this.updateTaskInfo();
-    }
   }
 
   renderPlayers() {
@@ -180,8 +176,8 @@ class Scoreboard {
     // Clear existing players
     container.innerHTML = '';
 
-    // Sort players by score
-    const sortedPlayers = [...this.players].sort((a, b) => b.total_score - a.total_score);
+    // Sort players by score (lowest to highest, so highest appears on the right)
+    const sortedPlayers = [...this.players].sort((a, b) => a.total_score - b.total_score);
 
     // Get player template
     const template = document.getElementById('player-template');
@@ -189,12 +185,12 @@ class Scoreboard {
 
     // Render each player
     sortedPlayers.forEach((player, index) => {
-      const playerEl = this.createPlayerElement(player, index + 1, template);
+      const playerEl = this.createPlayerElement(player, index + 1, template, sortedPlayers.length);
       container.appendChild(playerEl);
     });
   }
 
-  createPlayerElement(player, rank, template) {
+  createPlayerElement(player, rank, template, totalPlayers) {
     const clone = template.content.cloneNode(true);
     const playerDiv = clone.querySelector('.player');
 
@@ -202,10 +198,11 @@ class Scoreboard {
     playerDiv.setAttribute('data-player-id', player.id);
     playerDiv.setAttribute('data-score', player.total_score);
 
-    // Set rank
+    // Set rank (reverse the rank number since we reversed the display order)
     const rankEl = clone.querySelector('.rank-number');
     if (rankEl) {
-      rankEl.textContent = rank;
+      const displayRank = totalPlayers - rank + 1;
+      rankEl.textContent = displayRank;
     }
 
     // Set image
@@ -244,7 +241,9 @@ class Scoreboard {
     }
 
     // Add animation classes based on rank
-    if (rank === 1 && this.players.length > 1) {
+    // The leader is the player with the highest score (last in our sorted array)
+    const isLeader = rank === totalPlayers && this.players.length > 1;
+    if (isLeader) {
       playerDiv.classList.add('leader');
     }
 
@@ -270,18 +269,6 @@ class Scoreboard {
 
     // Re-render all players
     this.renderPlayers();
-  }
-
-  updateTaskInfo() {
-    const taskInfo = document.getElementById('task-info');
-    const taskName = document.getElementById('task-name');
-
-    if (taskInfo && taskName && this.tasks.length > 0) {
-      // Show latest task
-      const latestTask = this.tasks[this.tasks.length - 1];
-      taskName.textContent = latestTask.name;
-      taskInfo.classList.remove('hidden');
-    }
   }
 
   handleGameEnded(data) {

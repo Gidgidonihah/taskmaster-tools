@@ -30,7 +30,7 @@ class Task {
   static async findById(id) {
     const sql = 'SELECT * FROM tasks WHERE id = ?';
     const row = await database.get(sql, [id]);
-    
+
     if (!row) {
       return null;
     }
@@ -41,11 +41,11 @@ class Task {
   // Find all tasks for a game
   static async findByGameId(gameId) {
     const sql = `
-      SELECT * FROM tasks 
-      WHERE game_id = ? 
+      SELECT * FROM tasks
+      WHERE game_id = ?
       ORDER BY created_at ASC
     `;
-    
+
     const rows = await database.all(sql, [gameId]);
     return rows.map(row => new Task(row));
   }
@@ -83,7 +83,7 @@ class Task {
   // Get all scores for this task
   async getScores() {
     const sql = `
-      SELECT 
+      SELECT
         s.*,
         p.name as player_name,
         p.image_path as player_image
@@ -92,14 +92,14 @@ class Task {
       WHERE s.task_id = ?
       ORDER BY (s.score + COALESCE(s.bonus_points, 0)) DESC
     `;
-    
+
     return database.all(sql, [this.id]);
   }
 
   // Get task statistics
   async getStatistics() {
     const sql = `
-      SELECT 
+      SELECT
         COUNT(s.id) as scores_entered,
         AVG(s.score + COALESCE(s.bonus_points, 0)) as average_score,
         MAX(s.score + COALESCE(s.bonus_points, 0)) as highest_score,
@@ -108,12 +108,12 @@ class Task {
       FROM scores s
       WHERE s.task_id = ?
     `;
-    
+
     const stats = await database.get(sql, [this.id]);
-    
+
     // Get winner(s)
     const winnerSql = `
-      SELECT 
+      SELECT
         p.id,
         p.name,
         (s.score + COALESCE(s.bonus_points, 0)) as total_score
@@ -123,9 +123,9 @@ class Task {
       ORDER BY total_score DESC
       LIMIT 1
     `;
-    
+
     const winner = await database.get(winnerSql, [this.id]);
-    
+
     return {
       scoresEntered: stats.scores_entered || 0,
       averageScore: Math.round(stats.average_score || 0),
@@ -145,11 +145,11 @@ class Task {
   // Check if task can be deleted (not if game has ended)
   async canDelete() {
     const sql = `
-      SELECT g.ended_at 
-      FROM games g 
+      SELECT g.ended_at
+      FROM games g
       WHERE g.id = ? AND g.ended_at IS NULL
     `;
-    
+
     const result = await database.get(sql, [this.game_id]);
     return result !== undefined;
   }
@@ -157,27 +157,27 @@ class Task {
   // Submit scores for multiple players at once
   async submitScores(playerScores) {
     const results = [];
-    
+
     await database.transaction(async () => {
       for (const playerScore of playerScores) {
         const { playerId, score, bonus = 0 } = playerScore;
-        
+
         // Insert or update score
         const sql = `
           INSERT INTO scores (task_id, player_id, score, bonus_points)
           VALUES (?, ?, ?, ?)
-          ON CONFLICT(task_id, player_id) 
-          DO UPDATE SET 
+          ON CONFLICT(task_id, player_id)
+          DO UPDATE SET
             score = excluded.score,
             bonus_points = excluded.bonus_points,
             updated_at = CURRENT_TIMESTAMP
         `;
-        
+
         await database.run(sql, [this.id, playerId, score, bonus]);
         results.push({ playerId, score, bonus });
       }
     });
-    
+
     return results;
   }
 
@@ -185,7 +185,7 @@ class Task {
   async getFullData() {
     const scores = await this.getScores();
     const stats = await this.getStatistics();
-    
+
     return {
       id: this.id,
       game_id: this.game_id,

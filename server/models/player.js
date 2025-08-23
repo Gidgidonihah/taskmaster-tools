@@ -45,9 +45,14 @@ class Player {
   // Find all players for a game
   static async findByGameId(gameId) {
     const sql = `
-      SELECT * FROM players 
-      WHERE game_id = ? 
-      ORDER BY total_score DESC, name ASC
+      SELECT 
+        p.*,
+        COALESCE(SUM(s.score + COALESCE(s.bonus_points, 0)), 0) as calculated_total
+      FROM players p
+      LEFT JOIN scores s ON p.id = s.player_id
+      WHERE p.game_id = ?
+      GROUP BY p.id, p.game_id, p.name, p.image_path, p.total_score, p.created_at
+      ORDER BY calculated_total DESC, p.name ASC
     `;
     
     const rows = await database.all(sql, [gameId]);
@@ -101,8 +106,14 @@ class Player {
   async getStatistics() {
     const stats = {};
 
-    // Get total score (already stored)
-    stats.totalScore = this.total_score;
+    // Calculate total score dynamically
+    const totalSql = `
+      SELECT COALESCE(SUM(score + COALESCE(bonus_points, 0)), 0) as total
+      FROM scores
+      WHERE player_id = ?
+    `;
+    const totalResult = await database.get(totalSql, [this.id]);
+    stats.totalScore = totalResult.total;
 
     // Get task count and average score
     const scoreSql = `
@@ -161,8 +172,8 @@ class Player {
     return result !== undefined;
   }
 
-  // Update total score (called by triggers, but can be called manually)
-  async recalculateScore() {
+  // Calculate total score dynamically (no longer stored in database)
+  async calculateTotalScore() {
     const sql = `
       SELECT COALESCE(SUM(score + COALESCE(bonus_points, 0)), 0) as total
       FROM scores
@@ -170,12 +181,12 @@ class Player {
     `;
     
     const result = await database.get(sql, [this.id]);
-    this.total_score = result.total;
-    
-    const updateSql = 'UPDATE players SET total_score = ? WHERE id = ?';
-    await database.run(updateSql, [this.total_score, this.id]);
-    
-    return this.total_score;
+    return result.total;
+  }
+  
+  // Deprecated: kept for backwards compatibility
+  async recalculateScore() {
+    return this.calculateTotalScore();
   }
 
   // Convert to JSON representation
