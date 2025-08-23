@@ -15,11 +15,9 @@ yarn-error.log*
 *.db
 *.sqlite
 *.sqlite3
-server/db/data/
 
 # Uploads
 uploads/
-data/uploads/
 
 # Logs
 logs/

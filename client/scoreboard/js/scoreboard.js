@@ -6,8 +6,7 @@ class Scoreboard {
     this.players = [];
     this.tasks = [];
     this.scores = {};
-    this.soundEnabled = true;
-    this.theme = 'light';
+    this.soundEnabled = false;
     this.isGameEnded = false;
 
     this.init();
@@ -80,12 +79,6 @@ class Scoreboard {
   }
 
   setupUIListeners() {
-    // Theme toggle
-    const themeToggle = document.getElementById('theme-toggle');
-    if (themeToggle) {
-      themeToggle.addEventListener('click', () => this.toggleTheme());
-    }
-
     // Sound toggle
     const soundToggle = document.getElementById('sound-toggle');
     if (soundToggle) {
@@ -178,6 +171,12 @@ class Scoreboard {
       // First render or no existing players - just render normally
       this.renderPlayers();
     }
+
+    // Play sound if enabled
+    if (this.soundEnabled) {
+      this.playSound('taskmaster-transitional-1');
+    }
+
   }
 
   renderPlayers() {
@@ -307,7 +306,7 @@ class Scoreboard {
 
     // Play sound if enabled
     if (this.soundEnabled) {
-      this.playSound('player-add');
+      this.playSound('taskmaster-alan-davies-wow-monster');
     }
   }
 
@@ -355,7 +354,7 @@ class Scoreboard {
 
       // Play winner sound
       if (this.soundEnabled) {
-        this.playSound('winner');
+        this.playSound('taskmaster-theme');
       }
     }
   }
@@ -371,11 +370,6 @@ class Scoreboard {
       setTimeout(() => {
         playerEl.classList.remove('celebrating');
       }, 3000);
-    }
-
-    // Play sound
-    if (this.soundEnabled) {
-      this.playSound('task-win');
     }
   }
 
@@ -543,18 +537,6 @@ class Scoreboard {
       });
   }
 
-  toggleTheme() {
-    this.theme = this.theme === 'light' ? 'dark' : 'light';
-    document.body.setAttribute('data-theme', this.theme);
-    localStorage.setItem('theme', this.theme);
-
-    // Update icon
-    const icon = document.querySelector('.theme-icon');
-    if (icon) {
-      icon.textContent = this.theme === 'light' ? '🌙' : '☀️';
-    }
-  }
-
   toggleSound() {
     this.soundEnabled = !this.soundEnabled;
     localStorage.setItem('soundEnabled', this.soundEnabled);
@@ -564,6 +546,8 @@ class Scoreboard {
     if (icon) {
       icon.textContent = this.soundEnabled ? '🔊' : '🔇';
     }
+
+    this.playSound('taskmaster-theme');
   }
 
   toggleFullscreen() {
@@ -582,18 +566,6 @@ class Scoreboard {
   }
 
   loadPreferences() {
-    // Load theme
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) {
-      this.theme = savedTheme;
-      document.body.setAttribute('data-theme', this.theme);
-
-      const icon = document.querySelector('.theme-icon');
-      if (icon) {
-        icon.textContent = this.theme === 'light' ? '🌙' : '☀️';
-      }
-    }
-
     // Load sound preference
     const savedSound = localStorage.getItem('soundEnabled');
     if (savedSound !== null) {

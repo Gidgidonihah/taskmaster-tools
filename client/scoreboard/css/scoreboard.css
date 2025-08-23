@@ -30,14 +30,9 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 2rem 3rem;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 1rem;
-  margin-bottom: 3rem;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-
-  /* hide for now */
-  display:none;
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
 }
 
 .game-title {
@@ -45,6 +40,8 @@ body {
   color: #2c3e50;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
   margin: 0;
+
+  display: none; /* Hide for now */
 }
 
 .controls {
@@ -472,21 +469,6 @@ body {
 
 .share-url input {
   flex: 1;
-}
-
-/* Dark theme overrides */
-[data-theme="dark"] .scoreboard-header{
-  background: rgba(30, 30, 30, 0.95);
-  color: #e0e0e0;
-}
-
-[data-theme="dark"] .game-title,
-[data-theme="dark"] .task-name {
-  color: #e0e0e0;
-}
-
-[data-theme="dark"] .score-value {
-  color: #ff6b6b;
 }
 
 /* Responsive adjustments */

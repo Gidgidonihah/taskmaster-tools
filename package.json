@@ -8,10 +8,7 @@
     "dev": "nodemon server/index.js",
     "init-db": "node server/db/init.js",
     "init-db:sample": "NODE_ENV=development node server/db/init.js --sample-data",
-    "test": "node test-install.js",
-    "test:jest": "jest",
-    "docker:build": "docker build -t tm-tools .",
-    "docker:run": "docker run -p 3000:3000 -v $(pwd)/server/db/data:/app/server/db/data -v $(pwd)/uploads:/app/uploads tm-tools"
+    "test": "jest"
   },
   "keywords": [
     "taskmaster",
