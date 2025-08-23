@@ -48,9 +48,11 @@ class ScoreAnimations {
     }, duration);
   }
 
-  // Reorder players based on score
+  // Reorder players based on score using FLIP animation technique
   reorderPlayers(container, players) {
     if (!container) return;
+
+    console.debug('Starting reorder animation for', players.length, 'players');
 
     // Get current player elements
     const playerElements = Array.from(container.querySelectorAll('.player'));
@@ -67,98 +69,150 @@ class ScoreAnimations {
     // Sort players by score (lowest to highest, so highest appears on the right)
     const sortedPlayers = [...players].sort((a, b) => a.total_score - b.total_score);
 
-    // Calculate new positions
-    const positions = [];
-    const playerWidth = 280; // Width of player element + margin
-    const startX = 30; // Starting X position
+    // FLIP Step 1: First - record current positions
+    const firstPositions = new Map();
+    playerElements.forEach(el => {
+      const playerId = parseInt(el.getAttribute('data-player-id'));
+      const rect = el.getBoundingClientRect();
+      firstPositions.set(playerId, {
+        left: rect.left,
+        top: rect.top
+      });
+    });
 
+    // FLIP Step 2: Last - reorder DOM elements
+    const positions = [];
     sortedPlayers.forEach((player, index) => {
       const element = elementMap.get(player.id);
       if (element) {
-        const newX = startX + (index * playerWidth);
-        const currentTransform = element.style.transform;
-        const currentX = this.getTransformX(currentTransform);
-
+        // Move element to new position in DOM
+        container.appendChild(element);
         positions.push({
           element,
           player,
-          oldX: currentX,
-          newX,
+          playerId: player.id,
           oldRank: parseInt(element.querySelector('.rank-number')?.textContent || 0),
-          newRank: sortedPlayers.length - index
+          newRank: index + 1
         });
       }
     });
 
-    // Animate position changes
-    positions.forEach((pos, index) => {
-      setTimeout(() => {
-        this.animatePlayerPosition(pos);
-      }, index * this.reorderDelay);
+    // FLIP Step 3: Invert - calculate the delta and apply inverse transform
+    const lastPositions = new Map();
+    positions.forEach(({ element, playerId }) => {
+      const rect = element.getBoundingClientRect();
+      lastPositions.set(playerId, {
+        left: rect.left,
+        top: rect.top
+      });
     });
 
-    // Update leader status
-    this.updateLeaderStatus(positions);
-  }
+    // Apply inverse transforms to all elements that moved
+    positions.forEach(({ element, playerId }) => {
+      const first = firstPositions.get(playerId);
+      const last = lastPositions.get(playerId);
 
-  // Animate individual player position
-  animatePlayerPosition(position) {
-    const { element, newX, oldRank, newRank } = position;
+      if (first && last) {
+        const deltaX = first.left - last.left;
+        const deltaY = first.top - last.top;
 
-    // Update transform
-    element.style.transform = `translateX(${newX}px)`;
+        if (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1) {
+          // Apply the inverse transform immediately (no transition)
+          element.style.transition = '';
+          element.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
 
-    // Update rank number with animation
-    const rankEl = element.querySelector('.rank-number');
-    if (rankEl && oldRank !== newRank) {
-      rankEl.classList.add('rank-changing');
+          console.debug(`Player ${playerId}: Moving from (${first.left}, ${first.top}) to (${last.left}, ${last.top})`);
+          console.debug(`Applied inverse transform: translate(${deltaX}px, ${deltaY}px)`);
+        }
+      }
+    });
 
-      setTimeout(() => {
-        rankEl.textContent = newRank;
-        rankEl.classList.remove('rank-changing');
-        rankEl.classList.add('rank-changed');
+    // Force a reflow to ensure transforms are applied
+    void container.offsetWidth;
 
-        // Add appropriate animation based on rank change
-        if (newRank < oldRank) {
-          element.classList.add('moved-up');
-        } else if (newRank > oldRank) {
-          element.classList.add('moved-down');
+    // FLIP Step 4: Play - animate to identity transform
+    requestAnimationFrame(() => {
+      positions.forEach(({ element, playerId, oldRank, newRank }) => {
+        const first = firstPositions.get(playerId);
+        const last = lastPositions.get(playerId);
+
+        if (first && last) {
+          const deltaX = first.left - last.left;
+          const deltaY = first.top - last.top;
+
+          if (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1) {
+            // Now add transition and animate to identity
+            element.style.transition = 'transform 1.5s cubic-bezier(0.4, 0, 0.2, 1)';
+            element.style.transform = '';
+
+            console.debug(`Animating player ${playerId} to identity transform`);
+          }
         }
 
-        setTimeout(() => {
-          rankEl.classList.remove('rank-changed');
-          element.classList.remove('moved-up', 'moved-down');
-        }, 500);
-      }, 300);
-    }
+        // Update rank if it changed
+        if (oldRank !== newRank) {
+          this.updateRank(element, oldRank, newRank);
+        }
+      });
+
+      // Clean up after animation completes
+      setTimeout(() => {
+        positions.forEach(({ element }) => {
+          element.style.transition = '';
+          element.style.transform = '';
+        });
+        console.debug('Animation cleanup complete');
+      }, 1500);
+
+      // Update leader status
+      this.updateLeaderStatus(positions);
+    });
+  }
+
+  // Update rank with animation
+  updateRank(element, oldRank, newRank) {
+    const rankEl = element.querySelector('.rank-number');
+    if (!rankEl) return;
+
+    rankEl.classList.add('rank-changing');
+
+    setTimeout(() => {
+      rankEl.textContent = newRank;
+      rankEl.classList.remove('rank-changing');
+      rankEl.classList.add('rank-changed');
+
+      if (newRank < oldRank) {
+        element.classList.add('moved-up');
+      } else if (newRank > oldRank) {
+        element.classList.add('moved-down');
+      }
+
+      setTimeout(() => {
+        rankEl.classList.remove('rank-changed');
+        element.classList.remove('moved-up', 'moved-down');
+      }, 500);
+    }, 300);
+  }
+
+  // Animate individual player position (deprecated - kept for compatibility)
+  animatePlayerPosition(position) {
+    // This method is now handled within reorderPlayers
+    // Kept for backward compatibility
   }
 
   // Update leader status (larger frame for 1st place)
   updateLeaderStatus(positions) {
-    const totalPlayers = positions.length;
+    const max_score = positions.reduce((max, pos) => Math.max(max, pos.player.total_score), 0);
     positions.forEach(pos => {
       const frameContainer = pos.element.querySelector('.frame-container');
       if (!frameContainer) return;
 
-      // Leader is rank 1 (highest score, rightmost position)
-      if (pos.newRank === 1 && totalPlayers > 1) {
-        // Make leader larger
+      if (pos.player.total_score == max_score) {
         if (!pos.element.classList.contains('leader')) {
           pos.element.classList.add('leader');
-          frameContainer.classList.add('larger');
         }
       } else {
-        // Remove leader status
         pos.element.classList.remove('leader');
-        frameContainer.classList.remove('larger', 'large');
-
-        // Add "large" class for 2nd and 3rd place if close to leader
-        if (pos.newRank <= 3 && positions.length > 3) {
-          const leader = positions.find(p => p.newRank === 1);
-          if (leader && pos.player.total_score >= leader.player.total_score * 0.9) {
-            frameContainer.classList.add('large');
-          }
-        }
       }
     });
   }

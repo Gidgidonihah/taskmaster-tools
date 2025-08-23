@@ -146,6 +146,8 @@ class Scoreboard {
 
   updateScoreboard(scoreboard) {
     console.log('Scoreboard updated:', scoreboard);
+    const oldPlayers = this.players ? [...this.players] : [];
+
     this.gameData = scoreboard.game;
     this.players = scoreboard.players || [];
     this.tasks = scoreboard.tasks || [];
@@ -165,8 +167,17 @@ class Scoreboard {
       }
     }
 
-    // Update players display
-    this.renderPlayers();
+    // Check if we have existing players to animate
+    const container = document.getElementById('players-container');
+    const existingElements = container ? container.querySelectorAll('.player') : [];
+
+    if (existingElements.length > 0 && oldPlayers.length > 0) {
+      // Update existing players with animations
+      this.updatePlayersWithAnimation(oldPlayers);
+    } else {
+      // First render or no existing players - just render normally
+      this.renderPlayers();
+    }
   }
 
   renderPlayers() {
@@ -188,6 +199,43 @@ class Scoreboard {
       const playerEl = this.createPlayerElement(player, index + 1, template, sortedPlayers.length);
       container.appendChild(playerEl);
     });
+  }
+
+  updatePlayersWithAnimation(oldPlayers) {
+    const container = document.getElementById('players-container');
+    if (!container) return;
+
+    // Update scores on existing elements first
+    this.players.forEach(player => {
+      const element = container.querySelector(`[data-player-id="${player.id}"]`);
+      if (element) {
+        const scoreEl = element.querySelector('.score-value');
+        if (scoreEl) {
+          const oldScore = parseInt(scoreEl.getAttribute('data-score') || 0);
+          const newScore = player.total_score || 0;
+
+          // Update data attribute
+          scoreEl.setAttribute('data-score', newScore);
+          element.setAttribute('data-score', newScore);
+
+          // Animate score change if different
+          if (oldScore !== newScore && typeof animations !== 'undefined') {
+            animations.animateScore(scoreEl, oldScore, newScore);
+          } else {
+            scoreEl.textContent = newScore;
+          }
+        }
+      } else {
+        // Player doesn't exist yet, need to add them
+        this.renderPlayers();
+        return;
+      }
+    });
+
+    // Now reorder with animation
+    if (typeof animations !== 'undefined') {
+      animations.reorderPlayers(container, this.players);
+    }
   }
 
   createPlayerElement(player, rank, template, totalPlayers) {
