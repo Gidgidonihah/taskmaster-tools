@@ -32,6 +32,7 @@ async function processImage(inputPath, options = {}) {
 
     // Process image
     await sharp(inputPath)
+      .rotate() // Auto-rotate based on EXIF orientation data
       .resize(width, height, {
         fit: 'cover',
         position: 'center'
@@ -73,6 +74,7 @@ async function generateThumbnail(inputPath, options = {}) {
     const thumbPath = path.join(dir, `${basename}_thumb.jpeg`);
 
     await sharp(inputPath)
+      .rotate() // Auto-rotate based on EXIF orientation data
       .resize(width, height, {
         fit: 'cover',
         position: 'center'
