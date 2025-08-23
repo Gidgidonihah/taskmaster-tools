@@ -47,10 +47,8 @@ async function processImage(inputPath, options = {}) {
       const finalPath = path.join(dir, `${basename}.${format}`);
       await fs.rename(outputPath, finalPath);
       outputPath = finalPath;
-    }
-
-    // Delete original if not preserving
-    if (!preserveOriginal && inputPath !== outputPath) {
+    } else if (!preserveOriginal && inputPath !== outputPath) {
+      // Only delete original if not preserving AND we didn't already handle it with temp file
       await fs.unlink(inputPath);
     }
 
