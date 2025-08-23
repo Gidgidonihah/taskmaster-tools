@@ -335,7 +335,7 @@ class Assistant {
       // Set player info
       const thumb = clone.querySelector('.player-thumb');
       if (thumb) {
-        thumb.src = player.image_path || '/shared/images/player-placeholder.png';
+        thumb.src = player.image_path || '/shared/images/player-placeholder.jpg';
         thumb.alt = player.name;
       }
 

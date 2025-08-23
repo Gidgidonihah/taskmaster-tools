@@ -342,7 +342,7 @@ class Scoreboard {
       // Create winner display
       winnerPlayer.innerHTML = `
         <div class="winner-image">
-          <img src="${winner.image_path || '/shared/images/player-placeholder.png'}" alt="${winner.name}">
+          <img src="${winner.image_path || '/shared/images/player-placeholder.jpg'}" alt="${winner.name}">
         </div>
         <h2 class="winner-name">${winner.name}</h2>
         <div class="winner-score">
