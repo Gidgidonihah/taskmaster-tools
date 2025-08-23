@@ -1,0 +1,39 @@
+services:
+  tm-tools:
+    build: .
+    container_name: tm-tools
+    restart: unless-stopped
+    ports:
+      - "13130:3000"
+    volumes:
+      # Source code
+      - .:/app
+      # Persist database
+      - ./data/db:/app/server/db/data
+      # Persist uploaded images
+      - ./data/uploads:/app/uploads
+      # Don't override node modules
+      - /app/node_modules/
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - SESSION_SECRET=${SESSION_SECRET:-your-secret-key-change-this}
+      - MAX_PLAYERS=${MAX_PLAYERS:-12}
+      - MAX_TASKS=${MAX_TASKS:-30}
+      - MAX_IMAGE_SIZE=${MAX_IMAGE_SIZE:-5242880}
+    networks:
+      - tm-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  tm-network:
+    driver: bridge
+
+volumes:
+  db-data:
+  uploads-data:

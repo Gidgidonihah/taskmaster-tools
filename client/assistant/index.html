@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>Taskmaster Assistant</title>
+
+    <meta name="description" content="Taskmaster game management interface">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/shared/images/favicon/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/shared/images/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/shared/images/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/shared/images/favicon/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/shared/images/favicon/android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/shared/images/favicon/android-chrome-512x512.png">
+    <link rel="manifest" href="/shared/images/favicon/site.webmanifest">
+
+    <!-- Fonts -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+          href="/shared/fonts/veteran_typewriter-webfont.woff2">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/shared/css/common.css">
+    <link rel="stylesheet" href="/shared/css/placeholder-assets.css">
+    <link rel="stylesheet" href="css/assistant.css">
+</head>
+<body>
+    <!-- Create Game Screen -->
+    <div id="create-game-screen" class="screen">
+        <div class="container">
+            <header class="header">
+                <h1>Taskmaster Assistant</h1>
+                <p class="subtitle">Create and manage your Taskmaster games</p>
+            </header>
+
+            <div class="card">
+                <h2>Create New Game</h2>
+                <form id="create-game-form">
+                    <div class="form-group">
+                        <label for="game-name">Game Name</label>
+                        <input type="text" id="game-name" name="name" required
+                               placeholder="Enter game name" maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="game-password">
+                            Password (Optional)
+                            <span class="help-text">Allow others to help manage the game</span>
+                        </label>
+                        <input type="password" id="game-password" name="password"
+                               placeholder="Leave blank for no password">
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-large">
+                        Create Game
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Recent Games</h2>
+                <div id="recent-games" class="recent-games">
+                    <p class="empty-state">No recent games found</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Management Screen -->
+    <div id="game-screen" class="screen hidden">
+        <header class="game-header">
+            <div class="header-left">
+                <h1 id="current-game-name">Game Name</h1>
+                <span id="game-id" class="game-id"></span>
+            </div>
+            <div class="header-right">
+                <button id="preview-scoreboard" class="btn-secondary">
+                    Preview Scoreboard
+                </button>
+                <button id="end-game" class="btn-danger">
+                    End Game
+                </button>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" data-tab="players">Players</button>
+            <button class="tab-button" data-tab="scores">Enter Scores</button>
+            <button class="tab-button" data-tab="history">History</button>
+            <button class="tab-button" data-tab="settings">Settings</button>
+        </div>
+
+        <!-- Players Tab -->
+        <div id="players-tab" class="tab-content active">
+            <div class="players-header">
+                <h2>Players (<span id="player-count">0</span>/12)</h2>
+                <button id="add-player-btn" class="btn-primary">
+                    Add Player
+                </button>
+            </div>
+
+            <div id="players-list" class="players-grid">
+                <!-- Players will be added here -->
+            </div>
+
+            <!-- Add Player Modal -->
+            <div id="add-player-modal" class="modal hidden">
+                <div class="modal-content">
+                    <button class="modal-close">&times;</button>
+                    <h2>Add Player</h2>
+                    <form id="add-player-form">
+                        <div class="form-group">
+                            <label for="player-name">Player Name</label>
+                            <input type="text" id="player-name" name="name" required
+                                   placeholder="Enter player name" maxlength="50">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="player-image">Player Image</label>
+                            <input type="file" id="player-image" name="image"
+                                   accept="image/*">
+                            <div id="image-preview" class="image-preview"></div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            Add Player
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scores Tab -->
+        <div id="scores-tab" class="tab-content hidden">
+            <div class="scores-header">
+                <h2>Enter Task Scores</h2>
+            </div>
+
+            <form id="scores-form">
+                <div class="form-group">
+                    <label for="task-name">Task Name</label>
+                    <input type="text" id="task-name" name="taskName" required
+                           placeholder="Enter task name" maxlength="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="task-notes">Notes (Optional)</label>
+                    <textarea id="task-notes" name="notes" rows="3"
+                              placeholder="Add any notes about this task"></textarea>
+                </div>
+
+                <div class="scores-grid" id="scores-grid">
+                    <!-- Score inputs will be added here for each player -->
+                </div>
+
+                <div class="scores-actions">
+                    <button type="button" id="reset-scores" class="btn-secondary">
+                        Reset
+                    </button>
+                    <button type="submit" class="btn-primary btn-large">
+                        Submit Scores
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history-tab" class="tab-content hidden">
+            <div class="history-header">
+                <h2>Task History</h2>
+                <button id="undo-last" class="btn-secondary">
+                    Undo Last Action
+                </button>
+            </div>
+
+            <div id="tasks-history" class="tasks-history">
+                <!-- Task history will be displayed here -->
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings-tab" class="tab-content hidden">
+            <div class="settings-content">
+                <h2>Game Settings</h2>
+
+                <div class="settings-group">
+                    <h3>Display Settings</h3>
+                    <div class="setting-item">
+                        <label for="theme-select">Theme</label>
+                        <select id="theme-select">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-item">
+                        <label for="sound-enabled">
+                            <input type="checkbox" id="sound-enabled" checked>
+                            Enable Sound Effects
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Share Game</h3>
+                    <div class="share-section">
+                        <div class="qr-code-display" id="settings-qr"></div>
+                        <div class="share-links">
+                            <div class="link-item">
+                                <label>Scoreboard URL</label>
+                                <div class="url-copy">
+                                    <input type="text" id="scoreboard-url" readonly>
+                                    <button class="btn-secondary copy-btn" data-copy="scoreboard-url">
+                                        Copy
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Export Data</h3>
+                    <div class="export-buttons">
+                        <button id="export-game-json" class="btn-secondary">
+                            Export as JSON
+                        </button>
+                        <button id="export-game-csv" class="btn-secondary">
+                            Export as CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" class="modal hidden">
+        <div class="modal-content preview-content">
+            <button class="modal-close">&times;</button>
+            <h2>Scoreboard Preview</h2>
+            <iframe id="preview-iframe" class="preview-iframe"></iframe>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Player Card Template -->
+    <template id="player-card-template">
+        <div class="player-card">
+            <button class="remove-player" title="Remove player">&times;</button>
+            <div class="player-image-wrapper">
+                <img class="player-img" src="" alt="">
+            </div>
+            <h3 class="player-name"></h3>
+            <div class="player-score">
+                <span class="score-value">0</span>
+                <span class="score-label">points</span>
+            </div>
+        </div>
+    </template>
+
+    <!-- Score Input Template -->
+    <template id="score-input-template">
+        <div class="score-input-group">
+            <div class="player-label">
+                <img class="player-thumb" src="" alt="">
+                <span class="player-name"></span>
+            </div>
+            <div class="score-controls">
+                <button type="button" class="score-adjust minus">-</button>
+                <input type="number" class="score-input" value="0" min="-10" max="10">
+                <button type="button" class="score-adjust plus">+</button>
+            </div>
+            <div class="bonus-controls">
+                <label>Bonus</label>
+                <input type="number" class="bonus-input" value="0" min="0" max="5">
+            </div>
+        </div>
+    </template>
+
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <!-- Scripts -->
+    <script src="/shared/js/socket-client.js"></script>
+    <script src="js/gameManager.js"></script>
+    <script src="js/assistant.js"></script>
+</body>
+</html>

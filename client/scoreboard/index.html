@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>Taskmaster Scoreboard</title>
+
+    <meta name="description" content="Live Taskmaster game scoreboard with real-time updates">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/shared/images/favicon/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/shared/images/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/shared/images/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/shared/images/favicon/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/shared/images/favicon/android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/shared/images/favicon/android-chrome-512x512.png">
+    <link rel="manifest" href="/shared/images/favicon/site.webmanifest">
+
+    <!-- Fonts -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+          href="/shared/fonts/veteran_typewriter-webfont.woff2">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/shared/css/common.css">
+    <link rel="stylesheet" href="/shared/css/placeholder-assets.css">
+    <link rel="stylesheet" href="css/scoreboard.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading" class="loading-screen">
+        <div class="loading-content">
+            <h1>Loading Scoreboard...</h1>
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <!-- Main Scoreboard -->
+    <main id="scoreboard" class="scoreboard hidden">
+        <div class="scoreboard-header">
+            <h1 id="game-name" class="game-title">Taskmaster</h1>
+            <div class="controls">
+                <button id="theme-toggle" class="icon-button" title="Toggle Theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+                <button id="sound-toggle" class="icon-button" title="Toggle Sound">
+                    <span class="sound-icon">🔊</span>
+                </button>
+                <button id="fullscreen-toggle" class="icon-button" title="Fullscreen">
+                    <span class="fullscreen-icon">⛶</span>
+                </button>
+                <button id="qr-toggle" class="icon-button" title="Show QR Code">
+                    <span class="qr-icon">📱</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Players Container -->
+        <div id="players-container" class="players-container">
+            <!-- Players will be dynamically added here -->
+        </div>
+
+        <!-- Task Info Bar -->
+        <div id="task-info" class="task-info hidden">
+            <span class="task-label">Current Task:</span>
+            <span id="task-name" class="task-name"></span>
+        </div>
+    </main>
+
+    <!-- Winner Celebration Overlay -->
+    <div id="winner-overlay" class="winner-overlay hidden">
+        <div class="winner-content">
+            <h1 class="winner-title">🏆 WINNER! 🏆</h1>
+            <div id="winner-player" class="winner-player">
+                <!-- Winner details will be added here -->
+            </div>
+            <button id="view-details" class="btn-primary">View Game Details</button>
+        </div>
+    </div>
+
+    <!-- Game Details Modal -->
+    <div id="details-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h2>Game Summary</h2>
+            <div id="game-stats" class="game-stats">
+                <!-- Stats will be added here -->
+            </div>
+            <div id="tasks-breakdown" class="tasks-breakdown">
+                <h3>Tasks Breakdown</h3>
+                <div id="tasks-list">
+                    <!-- Tasks will be listed here -->
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="export-json" class="btn-secondary">Export JSON</button>
+                <button id="export-csv" class="btn-secondary">Export CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qr-modal" class="modal hidden">
+        <div class="modal-content qr-content">
+            <button class="modal-close">&times;</button>
+            <h2>Share This Scoreboard</h2>
+            <div id="qr-code" class="qr-code">
+                <!-- QR code will be generated here -->
+            </div>
+            <div class="share-url">
+                <input type="text" id="share-url-input" readonly>
+                <button id="copy-url" class="btn-secondary">Copy Link</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Status -->
+    <div id="connection-status" class="connection-status">
+        <span class="status-indicator disconnected"></span>
+        <span class="status-text">Connecting...</span>
+    </div>
+
+    <!-- Player Template (hidden, used for cloning) -->
+    <template id="player-template">
+        <div class="player">
+            <div class="player-rank">
+                <span class="rank-number"></span>
+            </div>
+            <div class="player-frame">
+                <div class="frame-container">
+                    <div class="player-image-container">
+                        <img class="player-image" src="" alt="">
+                    </div>
+                </div>
+            </div>
+            <div class="score-container">
+                <span class="score-value">0</span>
+            </div>
+        </div>
+    </template>
+
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <!-- Scripts -->
+    <script src="/shared/js/socket-client.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/scoreboard.js"></script>
+</body>
+</html>
