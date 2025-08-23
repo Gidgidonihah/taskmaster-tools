@@ -21,6 +21,7 @@ services:
       - MAX_PLAYERS=${MAX_PLAYERS:-12}
       - MAX_TASKS=${MAX_TASKS:-30}
       - MAX_IMAGE_SIZE=${MAX_IMAGE_SIZE:-5242880}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8080}
     networks:
       - tm-network
     healthcheck:

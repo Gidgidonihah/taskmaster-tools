@@ -1,0 +1,13 @@
+* Add tests for all the things
+* Add linting for all the things
+  * docker/markdown/js/etc.
+* Clean up documentation
+* Clean up code.
+* Fix bugs
+  * Resume button on assistant screen doesn't work
+* Add features
+  * Show/Hide scores
+  * Trigger sound from assistant
+    * https://www.myinstants.com/en/search/?name=Taskmaster
+* Remove unused features
+  * Preview scoreboard?
