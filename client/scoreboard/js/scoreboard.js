@@ -8,6 +8,7 @@ class Scoreboard {
     this.scores = {};
     this.soundEnabled = false;
     this.isGameEnded = false;
+    this.playingSounds = {}; // Track which sounds are currently playing
 
     this.init();
   }
@@ -561,8 +562,35 @@ class Scoreboard {
   playSound(type) {
     if (!this.soundEnabled) return;
 
+    // Check if this sound type is already playing
+    if (this.playingSounds[type]) {
+      console.log(`Sound '${type}' is already playing. Waiting for it to finish...`);
+      return;
+    }
+
+    // Create new audio instance
     const audio = new Audio(`/sounds/${type}.mp3`);
-    audio.play().catch(e => console.error('Error playing sound:', e));
+
+    // Mark this sound type as playing
+    this.playingSounds[type] = true;
+
+    // Set up event listeners to unlock when sound finishes
+    audio.addEventListener('ended', () => {
+      console.log(`Sound '${type}' finished playing.`);
+      delete this.playingSounds[type];
+    });
+
+    // Also handle errors to unlock the sound
+    audio.addEventListener('error', (e) => {
+      console.error(`Error playing sound '${type}':`, e);
+      delete this.playingSounds[type];
+    });
+
+    // Play the sound
+    audio.play().catch(e => {
+      console.error(`Error playing sound '${type}':`, e);
+      delete this.playingSounds[type];
+    });
   }
 
   loadPreferences() {
