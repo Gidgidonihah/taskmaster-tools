@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TM-Tools host screens: design mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<form class="viewer" aria-label="Mockup controls">
+  <fieldset><legend>Direction</legend>
+    <label><input type="radio" name="dir" id="dir-a" checked><span>A · Clipboard</span></label>
+    <label><input type="radio" name="dir" id="dir-b"><span>B · Backstage</span></label>
+  </fieldset>
+  <fieldset><legend>Screen</legend>
+    <label><input type="radio" name="scr" id="scr-home"><span>Home</span></label>
+    <label><input type="radio" name="scr" id="scr-setup"><span>Game setup</span></label>
+    <label><input type="radio" name="scr" id="scr-run" checked><span>Running a game</span></label>
+  </fieldset>
+</form>
+
+<div class="app">
+  <header class="topbar"><a href="#" class="brand">TM-Tools</a><button type="button" class="quiet">Sign out</button></header>
+
+  <main class="screen home">
+    <h1>Host a game</h1>
+    <section aria-labelledby="h-games"><h2 id="h-games">Your games</h2>
+      <ul class="list">
+        <li class="row game"><span class="who"><a href="#">Friday night</a><small>Dec 28, 2026 · 5 players · 3 tasks</small></span>
+          <span class="code">YJHX</span><span class="state live">Live</span>
+          <span class="acts"><button type="button" class="quiet">New game with these players<span class="sr"> from Friday night</span></button></span></li>
+        <li class="row game"><span class="who"><a href="#">August 2026</a><small>Aug 15, 2026 · 10 players · 13 tasks</small></span>
+          <span class="code">CWQF</span><span class="state ended">Ended</span>
+          <span class="acts"><button type="button" class="quiet">New game with these players<span class="sr"> from August 2026</span></button></span></li>
+        <li class="row game"><span class="who"><a href="#">Birthday</a><small>Mar 7, 2026 · 6 players · 9 tasks</small></span>
+          <span class="code">PKTD</span><span class="state ended">Ended</span>
+          <span class="acts"><button type="button" class="quiet">New game with these players<span class="sr"> from Birthday</span></button></span></li>
+      </ul>
+    </section>
+    <section aria-labelledby="h-new" class="card"><h2 id="h-new">Create a game</h2>
+      <div class="field"><label for="gname">Name</label><input id="gname" value="New Year's Eve"></div>
+      <div class="field"><label for="gpass">Password (optional)</label><p class="hint" id="gpass-h">With a password, someone else can host this game without the admin password.</p><input id="gpass" type="password" aria-describedby="gpass-h"></div>
+      <button type="button" class="primary">Create game</button>
+    </section>
+  </main>
+
+  <main class="screen setup">
+      <header class="game-head">
+        <div><p class="crumb"><a href="#">All your games</a></p><h1>Friday night</h1></div>
+        <div class="share"><span class="code" aria-label="Game code Y J H X">YJHX</span><a href="#">Open the scoreboard</a><button type="button" class="quiet" commandfor="qr" command="show-modal">Show QR code</button></div>
+        <nav aria-label="Game"><a href="#" >Score</a><a href="#" aria-current='page'>Players <span class="count">5</span></a><a href="#" >Tasks <span class="count">4 planned</span></a><a href="#">Game</a></nav>
+      </header>
+    <div class="panes">
+    <section aria-labelledby="h-players"><h2 id="h-players">Players</h2>
+      <ul class="list">
+        <li class="row"><span class="avatar a0" aria-hidden="true">A</span><span class="who">Alex</span>
+          <span class="acts"><button type="button" class="quiet">Edit<span class="sr"> Alex</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Alex</span></button></span></li>
+        <li class="row"><span class="avatar a1" aria-hidden="true">C</span><span class="who">Cami</span>
+          <span class="acts"><button type="button" class="quiet">Edit<span class="sr"> Cami</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Cami</span></button></span></li>
+        <li class="row"><span class="avatar a2" aria-hidden="true">J</span><span class="who">Jordan</span>
+          <span class="acts"><button type="button" class="quiet">Edit<span class="sr"> Jordan</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Jordan</span></button></span></li>
+        <li class="row"><span class="avatar a3" aria-hidden="true">S</span><span class="who">Sam</span>
+          <span class="acts"><button type="button" class="quiet">Edit<span class="sr"> Sam</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Sam</span></button></span></li>
+        <li class="row"><span class="avatar a4" aria-hidden="true">R</span><span class="who">Riley</span>
+          <span class="acts"><button type="button" class="quiet">Edit<span class="sr"> Riley</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Riley</span></button></span></li>
+      </ul>
+      <div class="card add"><h3>Add a player</h3>
+        <div class="field"><label for="pname">Name</label><input id="pname"></div>
+        <div class="field"><label for="ppic">Picture (optional)</label><input id="ppic" type="file" accept="image/*"></div>
+        <button type="button" class="primary">Add player</button>
+      </div>
+    </section>
+    <section aria-labelledby="h-plan"><h2 id="h-plan">Planned tasks</h2>
+      <p class="hint">Enter the tasks before the party. During the game you pick the next one and only enter scores.</p>
+      <ol class="list">
+        <li class="row task"><span class="num">4</span><span class="who">Build the tallest tower from spaghetti</span>
+          <span class="acts"><button type="button" class="quiet">Rename<span class="sr"> Build the tallest tower from spaghetti</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Build the tallest tower from spaghetti</span></button></span></li>
+        <li class="row task"><span class="num">5</span><span class="who">Draw the Taskmaster blindfolded</span>
+          <span class="acts"><button type="button" class="quiet">Rename<span class="sr"> Draw the Taskmaster blindfolded</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Draw the Taskmaster blindfolded</span></button></span></li>
+        <li class="row task"><span class="num">6</span><span class="who">Get the egg into the cup without touching it</span>
+          <span class="acts"><button type="button" class="quiet">Rename<span class="sr"> Get the egg into the cup without touching it</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Get the egg into the cup without touching it</span></button></span></li>
+        <li class="row task"><span class="num">7</span><span class="who">Live task: stack the cans</span>
+          <span class="acts"><button type="button" class="quiet">Rename<span class="sr"> Live task: stack the cans</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Live task: stack the cans</span></button></span></li>
+      </ol>
+      <div class="inline-add"><div class="field"><label for="tname">Task</label><input id="tname" placeholder="Leave empty for “Task 8”"></div><button type="button" class="primary">Add task</button></div>
+    </section>
+    </div>
+  </main>
+
+  <main class="screen run">
+      <header class="game-head">
+        <div><p class="crumb"><a href="#">All your games</a></p><h1>Friday night</h1></div>
+        <div class="share"><span class="code" aria-label="Game code Y J H X">YJHX</span><a href="#">Open the scoreboard</a><button type="button" class="quiet" commandfor="qr" command="show-modal">Show QR code</button></div>
+        <nav aria-label="Game"><a href="#" aria-current='page'>Score</a><a href="#" >Players <span class="count">5</span></a><a href="#" >Tasks <span class="count">4 planned</span></a><a href="#">Game</a></nav>
+      </header>
+    <div class="panes">
+    <section aria-labelledby="h-next" class="entry"><h2 id="h-next">Score a task</h2>
+      <div class="field"><label for="next">Task</label><select id="next"><option>Task 4: Build the tallest tower from spaghetti</option><option>Task 5: Draw the Taskmaster blindfolded</option><option>Task 6: Get the egg into the cup without touching it</option><option>Task 7: Live task: stack the cans</option><option>A task that is not planned…</option></select></div>
+      <ul class="list scores">
+        <li class="score-row">
+          <span class="avatar a0" aria-hidden="true">A</span>
+          <span class="who">Alex<small>21 so far</small></span>
+          <fieldset class="chips"><legend class="sr">Points for Alex</legend><label class="chip"><input type="radio" name="pts-Alex" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pts-Alex" value="1"><span>1</span></label><label class="chip"><input type="radio" name="pts-Alex" value="2"><span>2</span></label><label class="chip"><input type="radio" name="pts-Alex" value="3"><span>3</span></label><label class="chip"><input type="radio" name="pts-Alex" value="4"><span>4</span></label><label class="chip"><input type="radio" name="pts-Alex" value="5" checked><span>5</span></label>
+            <label class="other"><span class="sr">Another number for Alex</span><input inputmode="numeric" placeholder="Other"></label>
+          </fieldset>
+          <div class="stepper">
+            <button type="button" aria-label="One point less for Alex">−</button>
+            <input inputmode="numeric" aria-label="Points for Alex" value="5">
+            <button type="button" aria-label="One point more for Alex">+</button>
+          </div>
+          <label class="bonus"><span>Bonus</span><input inputmode="numeric" value="" placeholder="0"></label>
+        </li>
+        <li class="score-row">
+          <span class="avatar a1" aria-hidden="true">C</span>
+          <span class="who">Cami<small>19 so far</small></span>
+          <fieldset class="chips"><legend class="sr">Points for Cami</legend><label class="chip"><input type="radio" name="pts-Cami" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pts-Cami" value="1"><span>1</span></label><label class="chip"><input type="radio" name="pts-Cami" value="2"><span>2</span></label><label class="chip"><input type="radio" name="pts-Cami" value="3"><span>3</span></label><label class="chip"><input type="radio" name="pts-Cami" value="4" checked><span>4</span></label><label class="chip"><input type="radio" name="pts-Cami" value="5"><span>5</span></label>
+            <label class="other"><span class="sr">Another number for Cami</span><input inputmode="numeric" placeholder="Other"></label>
+          </fieldset>
+          <div class="stepper">
+            <button type="button" aria-label="One point less for Cami">−</button>
+            <input inputmode="numeric" aria-label="Points for Cami" value="4">
+            <button type="button" aria-label="One point more for Cami">+</button>
+          </div>
+          <label class="bonus"><span>Bonus</span><input inputmode="numeric" value="" placeholder="0"></label>
+        </li>
+        <li class="score-row">
+          <span class="avatar a2" aria-hidden="true">J</span>
+          <span class="who">Jordan<small>18 so far</small></span>
+          <fieldset class="chips"><legend class="sr">Points for Jordan</legend><label class="chip"><input type="radio" name="pts-Jordan" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pts-Jordan" value="1"><span>1</span></label><label class="chip"><input type="radio" name="pts-Jordan" value="2"><span>2</span></label><label class="chip"><input type="radio" name="pts-Jordan" value="3" checked><span>3</span></label><label class="chip"><input type="radio" name="pts-Jordan" value="4"><span>4</span></label><label class="chip"><input type="radio" name="pts-Jordan" value="5"><span>5</span></label>
+            <label class="other"><span class="sr">Another number for Jordan</span><input inputmode="numeric" placeholder="Other"></label>
+          </fieldset>
+          <div class="stepper">
+            <button type="button" aria-label="One point less for Jordan">−</button>
+            <input inputmode="numeric" aria-label="Points for Jordan" value="3">
+            <button type="button" aria-label="One point more for Jordan">+</button>
+          </div>
+          <label class="bonus"><span>Bonus</span><input inputmode="numeric" value="" placeholder="0"></label>
+        </li>
+        <li class="score-row">
+          <span class="avatar a3" aria-hidden="true">S</span>
+          <span class="who">Sam<small>14 so far</small></span>
+          <fieldset class="chips"><legend class="sr">Points for Sam</legend><label class="chip"><input type="radio" name="pts-Sam" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pts-Sam" value="1"><span>1</span></label><label class="chip"><input type="radio" name="pts-Sam" value="2" checked><span>2</span></label><label class="chip"><input type="radio" name="pts-Sam" value="3"><span>3</span></label><label class="chip"><input type="radio" name="pts-Sam" value="4"><span>4</span></label><label class="chip"><input type="radio" name="pts-Sam" value="5"><span>5</span></label>
+            <label class="other"><span class="sr">Another number for Sam</span><input inputmode="numeric" placeholder="Other"></label>
+          </fieldset>
+          <div class="stepper">
+            <button type="button" aria-label="One point less for Sam">−</button>
+            <input inputmode="numeric" aria-label="Points for Sam" value="2">
+            <button type="button" aria-label="One point more for Sam">+</button>
+          </div>
+          <label class="bonus"><span>Bonus</span><input inputmode="numeric" value="1" placeholder="0"></label>
+        </li>
+        <li class="score-row">
+          <span class="avatar a4" aria-hidden="true">R</span>
+          <span class="who">Riley<small>12 so far</small></span>
+          <fieldset class="chips"><legend class="sr">Points for Riley</legend><label class="chip"><input type="radio" name="pts-Riley" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pts-Riley" value="1" checked><span>1</span></label><label class="chip"><input type="radio" name="pts-Riley" value="2"><span>2</span></label><label class="chip"><input type="radio" name="pts-Riley" value="3"><span>3</span></label><label class="chip"><input type="radio" name="pts-Riley" value="4"><span>4</span></label><label class="chip"><input type="radio" name="pts-Riley" value="5"><span>5</span></label>
+            <label class="other"><span class="sr">Another number for Riley</span><input inputmode="numeric" placeholder="Other"></label>
+          </fieldset>
+          <div class="stepper">
+            <button type="button" aria-label="One point less for Riley">−</button>
+            <input inputmode="numeric" aria-label="Points for Riley" value="1">
+            <button type="button" aria-label="One point more for Riley">+</button>
+          </div>
+          <label class="bonus"><span>Bonus</span><input inputmode="numeric" value="" placeholder="0"></label>
+        </li>
+      </ul>
+      <div class="save"><button type="button" class="primary big">Save scores</button><p class="hint" role="status">15 points across 5 players, and 1 bonus point.</p></div>
+    </section>
+    <div class="side">
+    <section aria-labelledby="h-stand"><h2 id="h-stand">Standings</h2>
+      <ol class="list standings"><li><span class="avatar a0" aria-hidden="true">A</span><span class="who">Alex</span><strong>21</strong></li><li><span class="avatar a1" aria-hidden="true">C</span><span class="who">Cami</span><strong>19</strong></li><li><span class="avatar a2" aria-hidden="true">J</span><span class="who">Jordan</span><strong>18</strong></li><li><span class="avatar a3" aria-hidden="true">S</span><span class="who">Sam</span><strong>14</strong></li><li><span class="avatar a4" aria-hidden="true">R</span><span class="who">Riley</span><strong>12</strong></li></ol>
+    </section>
+    <section aria-labelledby="h-done"><h2 id="h-done">Tasks so far</h2>
+      <ol class="list" reversed>
+        <li class="row task"><span class="num">3</span><span class="who">Eat the most watermelon<small>Alex 5 · Cami 4 · Jordan 3 · Sam 2 · Riley 1</small></span>
+          <span class="acts"><button type="button" class="quiet" commandfor="edit-scores" command="show-modal">Edit scores<span class="sr"> for Eat the most watermelon</span></button><button type="button" class="quiet danger-text">Delete<span class="sr"> Eat the most watermelon</span></button></span></li>
+        <li class="row task"><span class="num">2</span><span class="who">Throw a teabag into a mug<small>Jordan 5 · Alex 4 · Riley 3 · Cami 2 · Sam 1 +1 bonus</small></span>
+          <span class="acts"><button type="button" class="quiet" commandfor="edit-scores" command="show-modal">Edit scores<span class="sr"> for Throw a teabag into a mug</span></button><button type="button" class="quiet danger-text">Delete<span class="sr"> Throw a teabag into a mug</span></button></span></li>
+        <li class="row task"><span class="num">1</span><span class="who">Prize task<small>Cami 5 · Sam 4 · Alex 3 · Riley 2 · Jordan 1</small></span>
+          <span class="acts"><button type="button" class="quiet" commandfor="edit-scores" command="show-modal">Edit scores<span class="sr"> for Prize task</span></button><button type="button" class="quiet danger-text">Delete<span class="sr"> Prize task</span></button></span></li>
+      </ol>
+    </section>
+    </div>
+    </div>
+  </main>
+</div>
+
+<dialog id="edit-scores" aria-labelledby="es-h">
+  <h2 id="es-h">Edit scores: Eat the most watermelon</h2>
+  <ul class="list compact"><li class="row"><span class="who">Alex</span><label class="bonus"><span>Points</span><input inputmode="numeric" value="5" aria-label="Points for Alex"></label><label class="bonus"><span>Bonus</span><input inputmode="numeric" placeholder="0" aria-label="Bonus for Alex"></label></li><li class="row"><span class="who">Cami</span><label class="bonus"><span>Points</span><input inputmode="numeric" value="4" aria-label="Points for Cami"></label><label class="bonus"><span>Bonus</span><input inputmode="numeric" placeholder="0" aria-label="Bonus for Cami"></label></li><li class="row"><span class="who">Jordan</span><label class="bonus"><span>Points</span><input inputmode="numeric" value="3" aria-label="Points for Jordan"></label><label class="bonus"><span>Bonus</span><input inputmode="numeric" placeholder="0" aria-label="Bonus for Jordan"></label></li><li class="row"><span class="who">Sam</span><label class="bonus"><span>Points</span><input inputmode="numeric" value="2" aria-label="Points for Sam"></label><label class="bonus"><span>Bonus</span><input inputmode="numeric" placeholder="0" aria-label="Bonus for Sam"></label></li><li class="row"><span class="who">Riley</span><label class="bonus"><span>Points</span><input inputmode="numeric" value="1" aria-label="Points for Riley"></label><label class="bonus"><span>Bonus</span><input inputmode="numeric" placeholder="0" aria-label="Bonus for Riley"></label></li></ul>
+  <div class="actions"><button type="button" class="primary" commandfor="edit-scores" command="close">Save changes</button><button type="button" class="quiet" commandfor="edit-scores" command="close">Cancel</button></div>
+</dialog>
+<dialog id="qr" aria-labelledby="qr-h">
+  <h2 id="qr-h">Watch the scoreboard</h2>
+  <svg class="qr" viewBox="0 0 9 9" role="img" aria-label="QR code for the scoreboard (placeholder)"><rect width="9" height="9" fill="#fff"/><path fill="#111" d="M0 0h3v3H0zM6 0h3v3H6zM0 6h3v3H0zM4 0h1v2H4zM3 4h2v1H3zM6 4h1v1H6zM8 4h1v2H8zM4 6h2v1H4zM6 7h1v2H6zM8 8h1v1H8zM0 4h1v1H0zM4 8h1v1H4z"/><path fill="#fff" d="M1 1h1v1H1zM7 1h1v1H7zM1 7h1v1H1z"/></svg>
+  <p class="big-code">YJHX</p><p class="hint">tm.example.com/YJHX</p>
+  <div class="actions"><button type="button" class="quiet" commandfor="qr" command="close">Close</button></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,162 @@
+/* Design mockup for the host's screens. Two directions share this markup. */
+:root {
+  /* One spacing scale and one type scale for both directions. */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem;
+  --t-small: 0.875rem; --t-body: 1.0625rem; --t-h3: 1.1875rem; --t-h2: 1.375rem; --t-h1: 2rem;
+  --target: 2.75rem; /* 44 pixels */
+}
+/* A: Clipboard. Warm paper, ink, one deep red. Tabs and a single column. */
+body {
+  --bg: #f8f5ef; --surface: #ffffff; --ink: #1f1b16; --muted: #5a5348;
+  --rule: #e0d8ca; --edge: #857c6c; --accent: #8c1c1c; --on-accent: #ffffff;
+  --accent-soft: #f4e4e1; --danger: #8c1c1c; --ok: #1d5c3a; --focus: #1c4f8c;
+  --radius: 4px; --head-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --head-weight: 600; --shadow: 0 1px 2px rgb(60 40 10 / 0.12);
+}
+/* B: Backstage. Dark for a dim room, gold accent, big rounded controls, two panes. */
+body:has(#dir-b:checked) {
+  --bg: #13151a; --surface: #1d2128; --ink: #f3f1eb; --muted: #b4bac4;
+  --rule: #323843; --edge: #717987; --accent: #f2b84b; --on-accent: #1b1400;
+  --accent-soft: #3a2f14; --danger: #ff9a90; --ok: #7fd6a4; --focus: #8ec5ff;
+  --radius: 12px; --head-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --head-weight: 750; --shadow: none;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: var(--t-body) / 1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+h1, h2, h3 { font-family: var(--head-font); font-weight: var(--head-weight); line-height: 1.2; margin: 0; }
+h1 { font-size: var(--t-h1); } h2 { font-size: var(--t-h2); margin-bottom: var(--s3); } h3 { font-size: var(--t-h3); margin-bottom: var(--s3); }
+a { color: inherit; text-underline-offset: 0.2em; }
+small, .hint { color: var(--muted); font-size: var(--t-small); }
+small { display: block; }
+.hint { margin: var(--s1) 0 var(--s2); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* The mockup's own controls. They are not part of the design. */
+.viewer {
+  display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); padding: var(--s2) var(--s4);
+  background: #2b2b2b; color: #fff; font-size: var(--t-small); position: sticky; top: 0; z-index: 2;
+}
+.viewer fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
+.viewer legend { float: left; margin-right: var(--s2); color: #cfcfcf; }
+.viewer input { position: absolute; opacity: 0; }
+.viewer label span { display: block; padding: var(--s2) var(--s3); border: 1px solid #777; border-radius: 99px; cursor: pointer; }
+.viewer input:checked + span { background: #fff; color: #111; border-color: #fff; }
+.viewer input:focus-visible + span { outline: 3px solid #8ec5ff; outline-offset: 2px; }
+.screen { display: none; }
+body:has(#scr-home:checked) .home, body:has(#scr-setup:checked) .setup, body:has(#scr-run:checked) .run { display: block; }
+
+.app { max-width: 46rem; margin: 0 auto; padding: 0 var(--s4) var(--s7); }
+body:has(#dir-b:checked) .app { max-width: 72rem; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: var(--s2) 0; }
+.brand { font-family: var(--head-font); font-weight: var(--head-weight); text-decoration: none; }
+section { margin-top: var(--s6); }
+.home h1 { margin-top: var(--s5); }
+
+/* Controls */
+button, input, select { font: inherit; color: inherit; }
+button, select, input:not([type="radio"]) { min-height: var(--target); border-radius: var(--radius); }
+button { padding: 0 var(--s4); border: 1px solid transparent; cursor: pointer; font-weight: 600; }
+.primary { background: var(--accent); color: var(--on-accent); }
+.primary.big { min-height: 3.5rem; padding: 0 var(--s6); font-size: var(--t-h3); }
+.quiet { background: transparent; border-color: var(--edge); font-weight: 500; }
+.danger-text { color: var(--danger); }
+input:not([type="radio"]), select { width: 100%; padding: 0 var(--s3); background: var(--surface); border: 1px solid var(--edge); }
+input[type="file"] { padding: var(--s2); }
+.field { margin-bottom: var(--s4); }
+.field label { display: block; font-weight: 600; margin-bottom: var(--s1); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s5); box-shadow: var(--shadow); }
+.card.add { margin-top: var(--s4); }
+.inline-add { display: flex; gap: var(--s3); align-items: end; margin-top: var(--s4); }
+.inline-add .field { flex: 1; margin: 0; }
+
+/* Lists and rows */
+.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.row, .score-row, .standings li {
+  display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap;
+  padding: var(--s3) 0; border-bottom: 1px solid var(--rule);
+}
+body:has(#dir-b:checked) .list { border: 0; display: grid; gap: var(--s2); }
+body:has(#dir-b:checked) :is(.row, .score-row, .standings li) {
+  background: var(--surface); border: 0; border-radius: var(--radius); padding: var(--s3) var(--s4);
+}
+.who { flex: 1 1 9rem; font-weight: 600; }
+.who small { font-weight: 400; }
+.acts { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.num { min-width: 1.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.avatar {
+  width: var(--target); height: var(--target); border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; color: #fff; flex: none;
+}
+.a0 { background: #8a4b12; } .a1 { background: #1f5f7a; } .a2 { background: #5a3d8a; } .a3 { background: #2f6b3c; } .a4 { background: #8a2f5b; }
+.code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 700; letter-spacing: 0.12em; padding: var(--s1) var(--s2); border: 1px solid var(--edge); border-radius: var(--radius); }
+.state { font-size: var(--t-small); font-weight: 600; min-width: 3.5rem; }
+.state.live { color: var(--ok); }
+.state.ended { color: var(--muted); }
+
+/* The game header */
+.game-head { padding-top: var(--s3); }
+.crumb { margin: 0 0 var(--s1); font-size: var(--t-small); }
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin: var(--s3) 0 var(--s4); }
+.game-head nav { display: flex; gap: var(--s1); border-bottom: 2px solid var(--rule); overflow-x: auto; }
+.game-head nav a {
+  display: flex; align-items: center; gap: var(--s2); min-height: var(--target); padding: 0 var(--s4);
+  text-decoration: none; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap;
+}
+.game-head nav a[aria-current] { color: var(--ink); border-color: var(--accent); }
+.count { font-weight: 400; font-size: var(--t-small); }
+body:has(#dir-b:checked) .game-head nav { border: 0; gap: var(--s2); }
+body:has(#dir-b:checked) .game-head nav a { border: 0; border-radius: 99px; margin: 0; background: var(--surface); }
+body:has(#dir-b:checked) .game-head nav a[aria-current] { background: var(--accent); color: var(--on-accent); }
+
+/* Two panes in direction B on a wide screen, one column otherwise. */
+@media (min-width: 60rem) {
+  body:has(#dir-b:checked) .game-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 var(--s5); }
+  body:has(#dir-b:checked) .game-head nav { grid-column: 1 / -1; }
+  body:has(#dir-b:checked) .panes > :last-child .task .acts { flex-basis: 100%; }
+  body:has(#dir-b:checked) .panes { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s6); align-items: start; }
+}
+
+/* Entering scores. A: tap a number from 0 to 5, or type another. B: a stepper. */
+.chips { border: 0; margin: 0; padding: 0; display: flex; gap: var(--s1); flex-wrap: wrap; }
+.chip input { position: absolute; opacity: 0; }
+.chip span {
+  display: grid; place-items: center; width: var(--target); height: var(--target);
+  border: 1px solid var(--edge); border-radius: var(--radius); background: var(--surface); font-weight: 600; cursor: pointer;
+}
+.chip input:checked + span { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.other input { width: 4.5rem; text-align: center; }
+.stepper { display: none; align-items: center; gap: var(--s1); }
+.stepper button { width: 3.25rem; min-height: 3.25rem; padding: 0; font-size: 1.5rem; background: var(--bg); border-color: var(--edge); border-radius: 50%; }
+.stepper input { width: 3.5rem; min-height: 3.25rem; text-align: center; font-size: 1.5rem; font-weight: 700; border-color: transparent; background: transparent; }
+body:has(#dir-b:checked) .chips { display: none; }
+body:has(#dir-b:checked) .stepper { display: flex; }
+.bonus { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-small); color: var(--muted); }
+.bonus input { width: 3.5rem; text-align: center; color: var(--ink); }
+.save { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); margin-top: var(--s5); }
+.standings strong { font-size: var(--t-h2); font-variant-numeric: tabular-nums; }
+.standings .avatar { width: 2rem; height: 2rem; font-size: var(--t-small); }
+
+/* Dialogs */
+dialog { width: min(32rem, calc(100vw - 2rem)); border: 1px solid var(--rule); border-radius: calc(var(--radius) + 4px); padding: var(--s5); background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.actions { display: flex; gap: var(--s3); margin-top: var(--s5); }
+.compact .row { background: transparent !important; padding-inline: 0 !important; }
+.qr { display: block; width: min(16rem, 100%); margin: var(--s4) auto; border: var(--s3) solid #fff; }
+.big-code { text-align: center; font: 700 3rem ui-monospace, Menlo, monospace; letter-spacing: 0.2em; margin: 0; }
+#qr .hint { text-align: center; }
+
+@media (max-width: 34rem) {
+  :root { --t-h1: 1.625rem; }
+  .inline-add { flex-direction: column; align-items: stretch; }
+  .score-row .who { flex-basis: calc(100% - 4rem); }
+  /* The numbers take one line, and "Other" shares the next one with the bonus. */
+  .chips { display: contents; }
+  .chip span { width: 2.9rem; }
+  .game .acts, .task .acts { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) { button, .chip span { transition: background-color 0.12s; } }
