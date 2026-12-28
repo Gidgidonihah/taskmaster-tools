@@ -3,7 +3,8 @@
 A scoreboard for Taskmaster-style party games. A host enters scores on a phone
 or tablet, and the audience watches the scoreboard on a TV.
 
-The app is being rebuilt on this branch, and it does not run a game yet. The
+The app is being rebuilt on this branch. Games can be created, ended,
+reopened and deleted. Players, scores and the scoreboard itself come next. The
 old code is on `master` .
 
 - [docs/behavior.md](docs/behavior.md) : what the app does, and what changes
@@ -18,18 +19,42 @@ docker compose up --build
 
 The app is then at <http://localhost:3000> . Its data is in a Docker volume.
 
+To reach it from another device, set `ORIGIN` to the address that device
+uses, for example `ORIGIN=http://192.168.1.50:3000 docker compose up` . The
+app refuses every form when the address in the browser differs from `ORIGIN` .
+
+## Who can do what
+
+- **Anyone** with a game's 4-letter code can watch its scoreboard.
+- **A host** opens a game with its code and its password, on any device.
+- **The admin** knows the server's `ADMIN_PASSWORD` . The admin creates games,
+  sees all of them and can host each one. A game's own password is then
+  optional, and it lets someone else host that one game.
+- **Without `ADMIN_PASSWORD`** anyone can create a game and has to give it a
+  password. Nobody gets a list of other people's games. This suits a public
+  demo, together with `GAME_TTL_HOURS` .
+
+A device stays signed in for 30 days. After 10 wrong passwords from one
+address, the server refuses sign-ins from it for 15 minutes.
+
 ## Settings
 
-All are optional environment variables. A wrong value stops the start with a
-message that names it.
+All are environment variables, and all but `ORIGIN` are optional. A wrong
+value stops the start with a message that names it.
 
 | Variable         | Meaning                                               | Default |
 | ---------------- | ----------------------------------------------------- | ------- |
+| `ORIGIN`         | The address people type to reach the app              | None    |
 | `ADMIN_PASSWORD` | Who may create games, at least 8 characters           | Anyone  |
-| `GAME_TTL_HOURS` | Games older than this are deleted                     | Kept    |
+| `GAME_TTL_HOURS` | Games are deleted this long after they are created    | Kept    |
 | `UPLOADS`        | Whether players can have pictures: `on` or `off`      | `on`    |
 | `DATA_DIR`       | The folder for the database and the uploaded pictures | `data`  |
 | `PORT`           | The port the server listens on                        | `3000`  |
+| `TZ`             | The time zone of the dates on the host's pages        | UTC     |
+
+Behind a reverse proxy, also set `ADDRESS_HEADER=X-Forwarded-For` and
+`XFF_DEPTH=1` , so that the limit on wrong passwords counts per visitor and
+not for the proxy.
 
 ## Develop
 
@@ -51,5 +76,7 @@ built-in module, Biome, Vitest and Playwright.
 
 - `src/env.ts` : the settings
 - `src/lib/server/db.ts` : the database and its migrations
+- `src/lib/server/games.ts` and `sessions.ts` : games, and who may host them
+- `src/lib/forms.ts` : the rules for everything a person types
 - `src/routes/` : the pages
 - `tests/` : the browser tests, which run in Chromium and WebKit

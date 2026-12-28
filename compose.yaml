@@ -5,6 +5,8 @@ services:
     ports:
       - "3000:3000"
     environment:
+      # The address people type to reach the app. Forms are refused when it is wrong.
+      ORIGIN: ${ORIGIN:-http://localhost:3000}
       # Who may create games. Leave it unset and anyone may.
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     volumes:
