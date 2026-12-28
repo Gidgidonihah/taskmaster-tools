@@ -1,47 +1,158 @@
 <script lang="ts">
+  import Avatar from "#lib/Avatar.svelte";
+  import Confirm from "#lib/Confirm.svelte";
+  import Field from "#lib/Field.svelte";
+  import ScoreRows from "#lib/ScoreRows.svelte";
   import type { PageProps } from "./$types";
 
-  let { data }: PageProps = $props();
+  let { data, form }: PageProps = $props();
+  const problems = $derived((form?.problems ?? {}) as Record<string, string>);
+  const values = $derived((form?.values ?? {}) as Record<string, string>);
 </script>
 
 <svelte:head>
-  <title>{data.name} · Host · TM-Tools</title>
+  <title>Score · {data.name} · TM-Tools</title>
 </svelte:head>
 
-<p><a href="/host">All your games</a></p>
-<h1>{data.name}</h1>
+<div class="panes">
+  <section aria-labelledby="score-title">
+    <h2 id="score-title">Score a task</h2>
+    {#if data.ended}
+      <p>The game has ended.</p>
+      <form method="POST" action="?/reopen">
+        <button type="submit" class="quiet">Reopen game</button>
+      </form>
+    {:else if data.players.length === 0}
+      <p>There are no players yet. <a href="/host/{data.code}/setup">Add players in Setup.</a></p>
+    {:else}
+      <form method="POST" action="?/score" class="score">
+        {#if problems.form}<p class="problem" role="alert">{problems.form}</p>{/if}
+        {#if data.planned.length > 0}
+          <div class="field">
+            <label for="task">Task</label>
+            <!-- The value is set here because a browser left alone picks the last option after an in-app page change. -->
+            <select id="task" name="task" value={values.task ?? String(data.planned[0].id)}>
+              {#each data.planned as task (task.id)}
+                <option value={String(task.id)}>
+                  {task.title}
+                </option>
+              {/each}
+              <option value="new">
+                A task that is not planned…
+              </option>
+            </select>
+          </div>
+        {/if}
+        <!-- Without planned tasks this is the only task field. With them, CSS shows it for "not planned". -->
+        <div class="new-task">
+          <Field
+            label="Task name (optional)"
+            name="name"
+            hint="Without a name it is called “{data.nextTitle}”."
+            defaultValue={values.name ?? ""}
+            problem={problems.name}
+            maxlength={80}
+            autocomplete="off"
+          />
+        </div>
+        <ScoreRows players={data.players} {values} {problems} />
+        <div class="actions">
+          <button type="submit" class="big">Save scores</button>
+        </div>
+      </form>
 
-<dl>
-  <dt>Game code</dt>
-  <dd>{data.code}</dd>
-  <dt>Scoreboard</dt>
-  <dd><a href="/{data.code}">{data.scoreboard}</a></dd>
-  <dt>State</dt>
-  <dd>{data.ended ? `Ended on ${data.ended}` : "Live"}</dd>
-</dl>
+    {/if}
+    {#if !data.ended}
+      <h2 id="end-title">End the game</h2>
+      <p class="hint">After the last task. The game and its scoreboard are kept.</p>
+      <button type="button" class="quiet" commandfor="end-game" command="show-modal">
+        End game…
+      </button>
+      <Confirm
+        id="end-game"
+        title="End {data.name}?"
+        action="?/end"
+        confirm="End game"
+        keep="Keep playing"
+      >
+        <p>Save the last task's scores first. Nothing can change after this until the game is reopened.</p>
+      </Confirm>
+    {/if}
+  </section>
 
-{#if data.ended}
-  <p>This game has ended. Nothing in it can change until it is reopened.</p>
-{/if}
+  <div>
+    <section aria-labelledby="standings-title">
+      <h2 id="standings-title">Standings</h2>
+      {#if data.standings.length === 0}
+        <p class="hint">No players yet.</p>
+      {:else}
+        <ol class="list">
+          {#each data.standings as player (player.id)}
+            <li class="row">
+              <Avatar {player} small />
+              <span class="who">{player.name}</span>
+              <strong class="total">{player.total}</strong>
+            </li>
+          {/each}
+        </ol>
+      {/if}
+    </section>
 
-<div class="actions">
-  {#if data.ended}
-    <form method="POST" action="?/reopen"><button type="submit">Reopen game</button></form>
-  {:else}
-    <form method="POST" action="?/end"><button type="submit">End game</button></form>
-  {/if}
-  <button type="button" class="danger" commandfor="delete-game" command="show-modal">
-    Delete game…
-  </button>
+    <section aria-labelledby="scored-title">
+      <h2 id="scored-title">Tasks so far</h2>
+      {#if data.scored.length === 0}
+        <p class="hint">No task is scored yet.</p>
+      {:else}
+        <ol class="list" reversed>
+          {#each data.scored as task (task.id)}
+            <li class="row task">
+              <span class="num">{task.number}</span>
+              <span class="who">{task.title}<small>{task.summary}</small></span>
+              {#if !data.ended}
+                <span class="acts">
+                  <a class="button" href="/host/{data.code}/tasks/{task.id}">
+                    Edit scores <span class="sr">of {task.title}</span>
+                  </a>
+                  <button
+                    type="button"
+                    class="quiet danger"
+                    commandfor="delete-task-{task.id}"
+                    command="show-modal"
+                  >
+                    Delete <span class="sr">{task.title}</span>
+                  </button>
+                </span>
+                <Confirm
+                  id="delete-task-{task.id}"
+                  title="Delete {task.title}?"
+                  action="?/deleteTask"
+                  fields={{ task: task.id }}
+                  confirm="Delete task"
+                  keep="Keep task"
+                >
+                  <p>This removes the task and its scores. It cannot be undone.</p>
+                </Confirm>
+              {/if}
+            </li>
+          {/each}
+        </ol>
+      {/if}
+    </section>
+  </div>
 </div>
 
-<dialog id="delete-game" aria-labelledby="delete-game-title">
-  <h2 id="delete-game-title">Delete {data.name}?</h2>
-  <p>
-    This removes the game with its players, their pictures and every score. It cannot be undone.
-  </p>
-  <div class="actions">
-    <form method="POST" action="?/delete"><button type="submit" class="danger">Delete game</button></form>
-    <button type="button" class="quiet" commandfor="delete-game" command="close">Keep game</button>
-  </div>
-</dialog>
+<style>
+  .total {
+    font-size: var(--t-h2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The name field is for a task that is not planned. */
+  .score:has(select) .new-task {
+    display: none;
+  }
+
+  .score:has(option[value="new"]:checked) .new-task {
+    display: block;
+  }
+</style>
