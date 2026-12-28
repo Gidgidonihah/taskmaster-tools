@@ -16,7 +16,7 @@ test("the admin signs in, creates a game and finds it on a second device", async
   const name = unique("Friday");
   const code = await createGame(page, name);
   expect(code).toMatch(/^[A-HJ-NP-Z]{4}$/);
-  await expect(page.getByText(code, { exact: true })).toBeVisible();
+  await expect(page.locator(".code")).toHaveText(`Game code ${code}`);
   await scan(page);
 
   // A second device has no cookie. It is sent to the sign-in page, and the admin password opens the game there.
@@ -81,8 +81,9 @@ test("an ended game stays in the list and can be reopened", async ({ page }) => 
   const name = unique("Ends");
   const code = await createGame(page, name);
 
-  await page.getByRole("button", { name: "End game" }).click();
-  await expect(page.getByText(/^Ended on /)).toBeVisible();
+  await page.getByRole("button", { name: "End game…" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "End game" }).click();
+  await expect(page.getByText(/^This game ended on /)).toBeVisible();
   await scan(page);
 
   await page.goto("/host");
@@ -91,7 +92,7 @@ test("an ended game stays in the list and can be reopened", async ({ page }) => 
   await row.getByRole("link", { name }).click();
 
   await page.getByRole("button", { name: "Reopen game" }).click();
-  await expect(page.getByText("Live", { exact: true })).toBeVisible();
+  await expect(page.getByText("The game is open again.")).toBeVisible();
   await page.goto("/host");
   await expect(page.getByRole("row", { name })).toContainText("Live");
   await expect(page.getByRole("row", { name })).toContainText(code);
@@ -102,6 +103,7 @@ test("a game is deleted only after a confirmation", async ({ page }) => {
   const name = unique("Goes");
   const code = await createGame(page, name);
   const dialog = page.getByRole("dialog", { name: `Delete ${name}?` });
+  await page.getByRole("link", { name: "Setup", exact: true }).click();
 
   await page.getByRole("button", { name: "Delete game…" }).click();
   await expect(dialog).toBeVisible();
@@ -136,8 +138,8 @@ test("nobody without access can create, end or delete a game", async ({ page, re
     });
 
   expect((await post("/host?/create")).status()).toBe(403);
-  for (const action of ["end", "delete", "reopen"]) {
-    const response = await post(`/host/${code}?/${action}`);
+  for (const action of ["?/end", "?/reopen", "?/score", "/setup?/delete", "/setup?/addPlayer"]) {
+    const response = await post(`/host/${code}${action}`);
     expect(response.status()).toBe(303);
     expect(response.headers().location).toBe(`/host?code=${code}`);
   }
@@ -146,7 +148,9 @@ test("nobody without access can create, end or delete a game", async ({ page, re
 
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-  await expect(page.getByText("Live", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "End game…" })).toBeVisible();
+  await page.goto(`/host/${code}/setup`);
+  await expect(page.getByText("Sneaky")).toBeHidden();
   await page.goto("/host");
   await expect(page.getByText("Sneaky")).toBeHidden();
 });
@@ -158,7 +162,7 @@ test("a name with HTML in it is shown as text", async ({ page }) => {
   for (const path of [`/host/${code}`, "/host", `/${code}`]) {
     await page.goto(path);
     await expect(page.getByText(name).first()).toBeVisible();
-    await expect(page.locator("main img")).toHaveCount(0);
+    await expect(page.locator("img[onerror]")).toHaveCount(0);
   }
 });
 
