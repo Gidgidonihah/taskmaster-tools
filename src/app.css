@@ -1,0 +1,116 @@
+/* A plain base. The host's screens get their real design in a later step. */
+:root {
+  color-scheme: light;
+  --text: #1c1b19;
+  --quiet: #55524c;
+  --line: #8a8479;
+  --accent: #1d4f91;
+  --danger: #a3201f;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: #fff;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 40rem;
+  padding: 1rem;
+}
+
+/* SvelteKit's wrapper around the page. */
+body > div {
+  display: contents;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field {
+  margin-block: 1rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+}
+
+.hint,
+.problem {
+  margin: 0.25rem 0;
+}
+
+.hint {
+  color: var(--quiet);
+}
+
+.problem {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+button {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button.danger {
+  background: var(--danger);
+}
+
+button.quiet {
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--line);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+dialog {
+  max-width: 30rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}

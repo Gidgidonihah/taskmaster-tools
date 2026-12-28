@@ -1,5 +1,10 @@
-declare global {
-  namespace App {}
-}
+import type { Session } from "#lib/server/sessions.ts";
 
-export {};
+declare global {
+  namespace App {
+    interface Locals {
+      /** The signed-in browser, if the request has a valid session cookie. */
+      session: Session | null;
+    }
+  }
+}
