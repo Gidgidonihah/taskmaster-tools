@@ -1,6 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4173;
+// Two servers, because who may create games is a setting of the server.
+export const ADMIN_PASSWORD = "test admin password";
+export const ADMIN_SERVER = "http://localhost:4173";
+export const OPEN_SERVER = "http://localhost:4174";
+
+// The tests run against the built app. Each server gets an empty database.
+const server = (url: string, name: string, settings: string) => ({
+  command: `rm -rf .test-data/${name} && DATA_DIR=.test-data/${name} ORIGIN=${url} PORT=${new URL(url).port} ${settings} node build`,
+  url: `${url}/health`,
+  reuseExistingServer: false,
+});
 
 export default defineConfig({
   testDir: "tests",
@@ -8,7 +18,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: "list",
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: ADMIN_SERVER,
     trace: "retain-on-failure",
   },
   projects: [
@@ -16,10 +26,8 @@ export default defineConfig({
     // WebKit is the engine of Safari on the iPad.
     { name: "webkit", use: devices["Desktop Safari"] },
   ],
-  // The tests run against the built app, with a database of their own.
-  webServer: {
-    command: `rm -rf .test-data && DATA_DIR=.test-data PORT=${PORT} node build`,
-    port: PORT,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    server(ADMIN_SERVER, "admin", `ADMIN_PASSWORD="${ADMIN_PASSWORD}"`),
+    server(OPEN_SERVER, "open", "GAME_TTL_HOURS=24"),
+  ],
 });
