@@ -1,8 +1,7 @@
-import { rmSync } from "node:fs";
-import { basename, join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { newCode } from "./db.ts";
 import { hashPassword, verifyPassword } from "./passwords.ts";
+import { removePicture } from "./pictures.ts";
 
 export interface Game {
   id: number;
@@ -85,10 +84,7 @@ export function deleteGame(db: DatabaseSync, gameId: number, dataDir: string) {
     .prepare("SELECT picture FROM players WHERE game_id = ? AND picture IS NOT NULL")
     .all(gameId) as { picture: string }[];
   db.prepare("DELETE FROM games WHERE id = ?").run(gameId);
-  for (const { picture } of pictures) {
-    // basename keeps a stored name from pointing outside the folder.
-    rmSync(join(dataDir, "uploads", "players", basename(picture)), { force: true });
-  }
+  for (const { picture } of pictures) removePicture(dataDir, picture);
 }
 
 /** Deletes the games created more than the given hours ago. Returns how many. */
