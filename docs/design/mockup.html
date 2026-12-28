@@ -8,10 +8,6 @@
 </head>
 <body>
 <form class="viewer" aria-label="Mockup controls">
-  <fieldset><legend>Direction</legend>
-    <label><input type="radio" name="dir" id="dir-a" checked><span>A · Clipboard</span></label>
-    <label><input type="radio" name="dir" id="dir-b"><span>B · Backstage</span></label>
-  </fieldset>
   <fieldset><legend>Screen</legend>
     <label><input type="radio" name="scr" id="scr-home"><span>Home</span></label>
     <label><input type="radio" name="scr" id="scr-setup"><span>Game setup</span></label>
@@ -48,21 +44,21 @@
       <header class="game-head">
         <div><p class="crumb"><a href="#">All your games</a></p><h1>Friday night</h1></div>
         <div class="share"><span class="code" aria-label="Game code Y J H X">YJHX</span><a href="#">Open the scoreboard</a><button type="button" class="quiet" commandfor="qr" command="show-modal">Show QR code</button></div>
-        <nav aria-label="Game"><a href="#" >Score</a><a href="#" aria-current='page'>Players <span class="count">5</span></a><a href="#" >Tasks <span class="count">4 planned</span></a><a href="#">Game</a></nav>
+        <nav aria-label="Game"><a href="#">Score</a><a href="#" aria-current="page">Setup <span class="count">5 players · 4 planned tasks</span></a></nav>
       </header>
     <div class="panes">
     <section aria-labelledby="h-players"><h2 id="h-players">Players</h2>
       <ul class="list">
         <li class="row"><span class="avatar a0" aria-hidden="true">A</span><span class="who">Alex</span>
-          <span class="acts"><button type="button" class="quiet">Edit<span class="sr"> Alex</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Alex</span></button></span></li>
+          <span class="acts"><button type="button" class="quiet" commandfor="edit-player" command="show-modal">Edit<span class="sr"> Alex</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Alex</span></button></span></li>
         <li class="row"><span class="avatar a1" aria-hidden="true">C</span><span class="who">Cami</span>
-          <span class="acts"><button type="button" class="quiet">Edit<span class="sr"> Cami</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Cami</span></button></span></li>
+          <span class="acts"><button type="button" class="quiet" commandfor="edit-player" command="show-modal">Edit<span class="sr"> Cami</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Cami</span></button></span></li>
         <li class="row"><span class="avatar a2" aria-hidden="true">J</span><span class="who">Jordan</span>
-          <span class="acts"><button type="button" class="quiet">Edit<span class="sr"> Jordan</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Jordan</span></button></span></li>
+          <span class="acts"><button type="button" class="quiet" commandfor="edit-player" command="show-modal">Edit<span class="sr"> Jordan</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Jordan</span></button></span></li>
         <li class="row"><span class="avatar a3" aria-hidden="true">S</span><span class="who">Sam</span>
-          <span class="acts"><button type="button" class="quiet">Edit<span class="sr"> Sam</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Sam</span></button></span></li>
+          <span class="acts"><button type="button" class="quiet" commandfor="edit-player" command="show-modal">Edit<span class="sr"> Sam</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Sam</span></button></span></li>
         <li class="row"><span class="avatar a4" aria-hidden="true">R</span><span class="who">Riley</span>
-          <span class="acts"><button type="button" class="quiet">Edit<span class="sr"> Riley</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Riley</span></button></span></li>
+          <span class="acts"><button type="button" class="quiet" commandfor="edit-player" command="show-modal">Edit<span class="sr"> Riley</span></button><button type="button" class="quiet danger-text">Remove<span class="sr"> Riley</span></button></span></li>
       </ul>
       <div class="card add"><h3>Add a player</h3>
         <div class="field"><label for="pname">Name</label><input id="pname"></div>
@@ -85,13 +81,17 @@
       <div class="inline-add"><div class="field"><label for="tname">Task</label><input id="tname" placeholder="Leave empty for “Task 8”"></div><button type="button" class="primary">Add task</button></div>
     </section>
     </div>
+    <section aria-labelledby="h-game" class="game-acts"><h2 id="h-game">This game</h2>
+      <p class="hint">Ending a game keeps it and its scoreboard. Nothing in it can change until it is reopened.</p>
+      <div class="actions"><button type="button" class="quiet">End game</button><button type="button" class="quiet danger-text">Delete game…</button></div>
+    </section>
   </main>
 
   <main class="screen run">
       <header class="game-head">
         <div><p class="crumb"><a href="#">All your games</a></p><h1>Friday night</h1></div>
         <div class="share"><span class="code" aria-label="Game code Y J H X">YJHX</span><a href="#">Open the scoreboard</a><button type="button" class="quiet" commandfor="qr" command="show-modal">Show QR code</button></div>
-        <nav aria-label="Game"><a href="#" aria-current='page'>Score</a><a href="#" >Players <span class="count">5</span></a><a href="#" >Tasks <span class="count">4 planned</span></a><a href="#">Game</a></nav>
+        <nav aria-label="Game"><a href="#" aria-current="page">Score</a><a href="#">Setup <span class="count">5 players · 4 planned tasks</span></a></nav>
       </header>
     <div class="panes">
     <section aria-labelledby="h-next" class="entry"><h2 id="h-next">Score a task</h2>
@@ -103,11 +103,6 @@
           <fieldset class="chips"><legend class="sr">Points for Alex</legend><label class="chip"><input type="radio" name="pts-Alex" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pts-Alex" value="1"><span>1</span></label><label class="chip"><input type="radio" name="pts-Alex" value="2"><span>2</span></label><label class="chip"><input type="radio" name="pts-Alex" value="3"><span>3</span></label><label class="chip"><input type="radio" name="pts-Alex" value="4"><span>4</span></label><label class="chip"><input type="radio" name="pts-Alex" value="5" checked><span>5</span></label>
             <label class="other"><span class="sr">Another number for Alex</span><input inputmode="numeric" placeholder="Other"></label>
           </fieldset>
-          <div class="stepper">
-            <button type="button" aria-label="One point less for Alex">−</button>
-            <input inputmode="numeric" aria-label="Points for Alex" value="5">
-            <button type="button" aria-label="One point more for Alex">+</button>
-          </div>
           <label class="bonus"><span>Bonus</span><input inputmode="numeric" value="" placeholder="0"></label>
         </li>
         <li class="score-row">
@@ -116,11 +111,6 @@
           <fieldset class="chips"><legend class="sr">Points for Cami</legend><label class="chip"><input type="radio" name="pts-Cami" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pts-Cami" value="1"><span>1</span></label><label class="chip"><input type="radio" name="pts-Cami" value="2"><span>2</span></label><label class="chip"><input type="radio" name="pts-Cami" value="3"><span>3</span></label><label class="chip"><input type="radio" name="pts-Cami" value="4" checked><span>4</span></label><label class="chip"><input type="radio" name="pts-Cami" value="5"><span>5</span></label>
             <label class="other"><span class="sr">Another number for Cami</span><input inputmode="numeric" placeholder="Other"></label>
           </fieldset>
-          <div class="stepper">
-            <button type="button" aria-label="One point less for Cami">−</button>
-            <input inputmode="numeric" aria-label="Points for Cami" value="4">
-            <button type="button" aria-label="One point more for Cami">+</button>
-          </div>
           <label class="bonus"><span>Bonus</span><input inputmode="numeric" value="" placeholder="0"></label>
         </li>
         <li class="score-row">
@@ -129,11 +119,6 @@
           <fieldset class="chips"><legend class="sr">Points for Jordan</legend><label class="chip"><input type="radio" name="pts-Jordan" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pts-Jordan" value="1"><span>1</span></label><label class="chip"><input type="radio" name="pts-Jordan" value="2"><span>2</span></label><label class="chip"><input type="radio" name="pts-Jordan" value="3" checked><span>3</span></label><label class="chip"><input type="radio" name="pts-Jordan" value="4"><span>4</span></label><label class="chip"><input type="radio" name="pts-Jordan" value="5"><span>5</span></label>
             <label class="other"><span class="sr">Another number for Jordan</span><input inputmode="numeric" placeholder="Other"></label>
           </fieldset>
-          <div class="stepper">
-            <button type="button" aria-label="One point less for Jordan">−</button>
-            <input inputmode="numeric" aria-label="Points for Jordan" value="3">
-            <button type="button" aria-label="One point more for Jordan">+</button>
-          </div>
           <label class="bonus"><span>Bonus</span><input inputmode="numeric" value="" placeholder="0"></label>
         </li>
         <li class="score-row">
@@ -142,11 +127,6 @@
           <fieldset class="chips"><legend class="sr">Points for Sam</legend><label class="chip"><input type="radio" name="pts-Sam" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pts-Sam" value="1"><span>1</span></label><label class="chip"><input type="radio" name="pts-Sam" value="2" checked><span>2</span></label><label class="chip"><input type="radio" name="pts-Sam" value="3"><span>3</span></label><label class="chip"><input type="radio" name="pts-Sam" value="4"><span>4</span></label><label class="chip"><input type="radio" name="pts-Sam" value="5"><span>5</span></label>
             <label class="other"><span class="sr">Another number for Sam</span><input inputmode="numeric" placeholder="Other"></label>
           </fieldset>
-          <div class="stepper">
-            <button type="button" aria-label="One point less for Sam">−</button>
-            <input inputmode="numeric" aria-label="Points for Sam" value="2">
-            <button type="button" aria-label="One point more for Sam">+</button>
-          </div>
           <label class="bonus"><span>Bonus</span><input inputmode="numeric" value="1" placeholder="0"></label>
         </li>
         <li class="score-row">
@@ -155,11 +135,6 @@
           <fieldset class="chips"><legend class="sr">Points for Riley</legend><label class="chip"><input type="radio" name="pts-Riley" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pts-Riley" value="1" checked><span>1</span></label><label class="chip"><input type="radio" name="pts-Riley" value="2"><span>2</span></label><label class="chip"><input type="radio" name="pts-Riley" value="3"><span>3</span></label><label class="chip"><input type="radio" name="pts-Riley" value="4"><span>4</span></label><label class="chip"><input type="radio" name="pts-Riley" value="5"><span>5</span></label>
             <label class="other"><span class="sr">Another number for Riley</span><input inputmode="numeric" placeholder="Other"></label>
           </fieldset>
-          <div class="stepper">
-            <button type="button" aria-label="One point less for Riley">−</button>
-            <input inputmode="numeric" aria-label="Points for Riley" value="1">
-            <button type="button" aria-label="One point more for Riley">+</button>
-          </div>
           <label class="bonus"><span>Bonus</span><input inputmode="numeric" value="" placeholder="0"></label>
         </li>
       </ul>
@@ -188,6 +163,12 @@
   <h2 id="es-h">Edit scores: Eat the most watermelon</h2>
   <ul class="list compact"><li class="row"><span class="who">Alex</span><label class="bonus"><span>Points</span><input inputmode="numeric" value="5" aria-label="Points for Alex"></label><label class="bonus"><span>Bonus</span><input inputmode="numeric" placeholder="0" aria-label="Bonus for Alex"></label></li><li class="row"><span class="who">Cami</span><label class="bonus"><span>Points</span><input inputmode="numeric" value="4" aria-label="Points for Cami"></label><label class="bonus"><span>Bonus</span><input inputmode="numeric" placeholder="0" aria-label="Bonus for Cami"></label></li><li class="row"><span class="who">Jordan</span><label class="bonus"><span>Points</span><input inputmode="numeric" value="3" aria-label="Points for Jordan"></label><label class="bonus"><span>Bonus</span><input inputmode="numeric" placeholder="0" aria-label="Bonus for Jordan"></label></li><li class="row"><span class="who">Sam</span><label class="bonus"><span>Points</span><input inputmode="numeric" value="2" aria-label="Points for Sam"></label><label class="bonus"><span>Bonus</span><input inputmode="numeric" placeholder="0" aria-label="Bonus for Sam"></label></li><li class="row"><span class="who">Riley</span><label class="bonus"><span>Points</span><input inputmode="numeric" value="1" aria-label="Points for Riley"></label><label class="bonus"><span>Bonus</span><input inputmode="numeric" placeholder="0" aria-label="Bonus for Riley"></label></li></ul>
   <div class="actions"><button type="button" class="primary" commandfor="edit-scores" command="close">Save changes</button><button type="button" class="quiet" commandfor="edit-scores" command="close">Cancel</button></div>
+</dialog>
+<dialog id="edit-player" aria-labelledby="ep-h">
+  <h2 id="ep-h">Edit Alex</h2>
+  <div class="field"><label for="ep-name">Name</label><input id="ep-name" value="Alex"></div>
+  <div class="field"><label for="ep-pic">New picture (optional)</label><input id="ep-pic" type="file" accept="image/*"></div>
+  <div class="actions"><button type="button" class="primary" commandfor="edit-player" command="close">Save changes</button><button type="button" class="quiet" commandfor="edit-player" command="close">Cancel</button></div>
 </dialog>
 <dialog id="qr" aria-labelledby="qr-h">
   <h2 id="qr-h">Watch the scoreboard</h2>

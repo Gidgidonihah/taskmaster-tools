@@ -1,25 +1,17 @@
-/* Design mockup for the host's screens. Two directions share this markup. */
+/* Design mockup for the host's screens: the chosen direction. */
 :root {
   /* One spacing scale and one type scale for both directions. */
   --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem;
   --t-small: 0.875rem; --t-body: 1.0625rem; --t-h3: 1.1875rem; --t-h2: 1.375rem; --t-h1: 2rem;
   --target: 2.75rem; /* 44 pixels */
 }
-/* A: Clipboard. Warm paper, ink, one deep red. Tabs and a single column. */
+/* Warm paper, ink, one deep red. */
 body {
   --bg: #f8f5ef; --surface: #ffffff; --ink: #1f1b16; --muted: #5a5348;
   --rule: #e0d8ca; --edge: #857c6c; --accent: #8c1c1c; --on-accent: #ffffff;
   --accent-soft: #f4e4e1; --danger: #8c1c1c; --ok: #1d5c3a; --focus: #1c4f8c;
   --radius: 4px; --head-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --head-weight: 600; --shadow: 0 1px 2px rgb(60 40 10 / 0.12);
-}
-/* B: Backstage. Dark for a dim room, gold accent, big rounded controls, two panes. */
-body:has(#dir-b:checked) {
-  --bg: #13151a; --surface: #1d2128; --ink: #f3f1eb; --muted: #b4bac4;
-  --rule: #323843; --edge: #717987; --accent: #f2b84b; --on-accent: #1b1400;
-  --accent-soft: #3a2f14; --danger: #ff9a90; --ok: #7fd6a4; --focus: #8ec5ff;
-  --radius: 12px; --head-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --head-weight: 750; --shadow: none;
 }
 * { box-sizing: border-box; }
 body {
@@ -49,8 +41,8 @@ small { display: block; }
 .screen { display: none; }
 body:has(#scr-home:checked) .home, body:has(#scr-setup:checked) .setup, body:has(#scr-run:checked) .run { display: block; }
 
-.app { max-width: 46rem; margin: 0 auto; padding: 0 var(--s4) var(--s7); }
-body:has(#dir-b:checked) .app { max-width: 72rem; }
+.app { max-width: 74rem; margin: 0 auto; padding: 0 var(--s4) var(--s7); }
+
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: var(--s2) 0; }
 .brand { font-family: var(--head-font); font-weight: var(--head-weight); text-decoration: none; }
 section { margin-top: var(--s6); }
@@ -79,11 +71,7 @@ input[type="file"] { padding: var(--s2); }
   display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap;
   padding: var(--s3) 0; border-bottom: 1px solid var(--rule);
 }
-body:has(#dir-b:checked) .list { border: 0; display: grid; gap: var(--s2); }
-body:has(#dir-b:checked) :is(.row, .score-row, .standings li) {
-  background: var(--surface); border: 0; border-radius: var(--radius); padding: var(--s3) var(--s4);
-}
-.who { flex: 1 1 9rem; font-weight: 600; }
+.who { flex: 1 1 6rem; font-weight: 600; }
 .who small { font-weight: 400; }
 .acts { display: flex; gap: var(--s2); flex-wrap: wrap; }
 .num { min-width: 1.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -108,19 +96,14 @@ body:has(#dir-b:checked) :is(.row, .score-row, .standings li) {
 }
 .game-head nav a[aria-current] { color: var(--ink); border-color: var(--accent); }
 .count { font-weight: 400; font-size: var(--t-small); }
-body:has(#dir-b:checked) .game-head nav { border: 0; gap: var(--s2); }
-body:has(#dir-b:checked) .game-head nav a { border: 0; border-radius: 99px; margin: 0; background: var(--surface); }
-body:has(#dir-b:checked) .game-head nav a[aria-current] { background: var(--accent); color: var(--on-accent); }
 
-/* Two panes in direction B on a wide screen, one column otherwise. */
+/* Two panes on a wide screen, one column otherwise. */
 @media (min-width: 60rem) {
-  body:has(#dir-b:checked) .game-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 var(--s5); }
-  body:has(#dir-b:checked) .game-head nav { grid-column: 1 / -1; }
-  body:has(#dir-b:checked) .panes > :last-child .task .acts { flex-basis: 100%; }
-  body:has(#dir-b:checked) .panes { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s6); align-items: start; }
+  .panes > :last-child .task .acts { flex-basis: 100%; }
+  .panes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: var(--s6); align-items: start; }
 }
 
-/* Entering scores. A: tap a number from 0 to 5, or type another. B: a stepper. */
+/* Entering scores: tap a number from 0 to 5, or type another. */
 .chips { border: 0; margin: 0; padding: 0; display: flex; gap: var(--s1); flex-wrap: wrap; }
 .chip input { position: absolute; opacity: 0; }
 .chip span {
@@ -130,11 +113,6 @@ body:has(#dir-b:checked) .game-head nav a[aria-current] { background: var(--acce
 .chip input:checked + span { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 .other input { width: 4.5rem; text-align: center; }
-.stepper { display: none; align-items: center; gap: var(--s1); }
-.stepper button { width: 3.25rem; min-height: 3.25rem; padding: 0; font-size: 1.5rem; background: var(--bg); border-color: var(--edge); border-radius: 50%; }
-.stepper input { width: 3.5rem; min-height: 3.25rem; text-align: center; font-size: 1.5rem; font-weight: 700; border-color: transparent; background: transparent; }
-body:has(#dir-b:checked) .chips { display: none; }
-body:has(#dir-b:checked) .stepper { display: flex; }
 .bonus { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-small); color: var(--muted); }
 .bonus input { width: 3.5rem; text-align: center; color: var(--ink); }
 .save { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); margin-top: var(--s5); }
@@ -160,3 +138,5 @@ dialog::backdrop { background: rgb(0 0 0 / 0.55); }
   .game .acts, .task .acts { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) { button, .chip span { transition: background-color 0.12s; } }
+.home { max-width: 46rem; margin: 0 auto; }
+.game-acts .actions { margin-top: var(--s3); }
