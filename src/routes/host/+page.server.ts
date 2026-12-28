@@ -17,8 +17,10 @@ import {
   wrongPasswords,
 } from "#lib/server/host.ts";
 import { sameText } from "#lib/server/passwords.ts";
-import { grantGame, makeAdmin } from "#lib/server/sessions.ts";
-import { ADMIN_PASSWORD } from "$app/env/private";
+import { copyPicture } from "#lib/server/pictures.ts";
+import { copyPlayers } from "#lib/server/play.ts";
+import { grantGame, makeAdmin, mayHost } from "#lib/server/sessions.ts";
+import { ADMIN_PASSWORD, DATA_DIR } from "$app/env/private";
 import type { Actions, PageServerLoad } from "./$types";
 
 type FormName = "admin" | "open" | "create";
@@ -107,9 +109,16 @@ export const actions: Actions = {
     if (!parsed.success) {
       return refuse(400, "create", messages(parsed.issues), { name: input.name ?? "" });
     }
+    // Players can come from another game that this device may host.
+    const from = v.safeParse(GameCode, input.from);
+    const source = from.success ? gameByCode(db(), from.output) : undefined;
     const game = createGame(db(), parsed.output.name, parsed.output.password);
     newGames.record(address);
-    grantGame(db(), ensureSession(event).id, game.id);
+    const session = ensureSession(event);
+    grantGame(db(), session.id, game.id);
+    if (source && mayHost(db(), session, source.id)) {
+      copyPlayers(db(), source.id, game.id, (picture) => copyPicture(DATA_DIR, picture));
+    }
     redirect(303, `/host/${game.code}`);
   },
 

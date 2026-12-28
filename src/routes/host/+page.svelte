@@ -13,6 +13,7 @@
   <title>Host a game · TM-Tools</title>
 </svelte:head>
 
+<div class="narrow">
 <h1>Host a game</h1>
 
 {#if data.games.length > 0}
@@ -65,6 +66,18 @@
       required={!data.adminOnly}
       autocomplete="new-password"
     />
+    {#if data.games.length > 0}
+      <div class="field">
+        <label for="from">Start with the players from</label>
+        <p id="from-hint" class="hint">Their names and pictures are copied. Their scores are not.</p>
+        <select id="from" name="from" aria-describedby="from-hint">
+          <option value="">No game</option>
+          {#each data.games as game (game.code)}
+            <option value={game.code}>{game.name} ({game.players} players)</option>
+          {/each}
+        </select>
+      </div>
+    {/if}
     <button type="submit">Create game</button>
   </form>
 {:else}
@@ -114,3 +127,4 @@
     <button type="submit" class="quiet">Sign out on this device</button>
   </form>
 {/if}
+</div>
