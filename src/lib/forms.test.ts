@@ -1,0 +1,44 @@
+import * as v from "valibot";
+import { expect, test } from "vitest";
+import { fields, GameCode, GameName, GamePassword, messages } from "./forms.ts";
+
+test("a game's name is trimmed and has 1 to 60 characters", () => {
+  expect(v.parse(GameName, "  Friday  ")).toBe("Friday");
+  expect(v.safeParse(GameName, "   ").success).toBe(false);
+  expect(v.safeParse(GameName, "x".repeat(61)).success).toBe(false);
+  expect(v.safeParse(GameName, undefined).success).toBe(false);
+});
+
+test("a game's password has 6 to 200 characters and keeps its spaces", () => {
+  expect(v.parse(GamePassword, " six6  ")).toBe(" six6  ");
+  expect(v.safeParse(GamePassword, "five5").success).toBe(false);
+  expect(v.safeParse(GamePassword, "x".repeat(201)).success).toBe(false);
+});
+
+test("a game code is 4 letters, in any case, without I or O", () => {
+  expect(v.parse(GameCode, " kxqp ")).toBe("KXQP");
+  for (const wrong of ["KXQ", "KXQPA", "KXQ1", "KIQP", "KOQP", "<b>"]) {
+    expect(v.safeParse(GameCode, wrong).success).toBe(false);
+  }
+});
+
+test("each wrong field gets its first message", () => {
+  const result = v.safeParse(v.object({ name: GameName, password: GamePassword }), {
+    name: "",
+    password: "x",
+  });
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(messages(result.issues)).toEqual({
+      name: "Give the game a name.",
+      password: "A password needs at least 6 characters.",
+    });
+  }
+});
+
+test("a file in a form counts as a missing field", () => {
+  const data = new FormData();
+  data.set("name", "Friday");
+  data.set("upload", new Blob(["x"]), "x.txt");
+  expect(fields(data)).toEqual({ name: "Friday" });
+});
