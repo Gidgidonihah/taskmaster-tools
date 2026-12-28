@@ -20,7 +20,7 @@ export function newCode(): string {
  * user_version. Add new entries at the end and never change an old one,
  * because existing databases have already run it.
  */
-const migrations: ((db: DatabaseSync) => void)[] = [createTables];
+const migrations: ((db: DatabaseSync) => void)[] = [createTables, createSessions];
 
 /** Opens the database, creating or upgrading it as needed. */
 export function openDatabase(path: string): DatabaseSync {
@@ -80,35 +80,35 @@ function createTables(db: DatabaseSync) {
   }
 
   db.exec(`
-		CREATE TABLE games (
-			id INTEGER PRIMARY KEY,
-			code TEXT NOT NULL UNIQUE,
-			name TEXT NOT NULL,
-			password_hash TEXT,
-			created_at TEXT NOT NULL,
-			ended_at TEXT
-		) STRICT;
-		CREATE TABLE players (
-			id INTEGER PRIMARY KEY,
-			game_id INTEGER NOT NULL REFERENCES games (id) ON DELETE CASCADE,
-			name TEXT NOT NULL,
-			picture TEXT,
-			created_at TEXT NOT NULL
-		) STRICT;
-		CREATE TABLE tasks (
-			id INTEGER PRIMARY KEY,
-			game_id INTEGER NOT NULL REFERENCES games (id) ON DELETE CASCADE,
-			name TEXT,
-			created_at TEXT NOT NULL
-		) STRICT;
-		CREATE TABLE scores (
-			task_id INTEGER NOT NULL REFERENCES tasks (id) ON DELETE CASCADE,
-			player_id INTEGER NOT NULL REFERENCES players (id) ON DELETE CASCADE,
-			score INTEGER NOT NULL,
-			bonus INTEGER NOT NULL DEFAULT 0,
-			PRIMARY KEY (task_id, player_id)
-		) STRICT, WITHOUT ROWID;
-	`);
+    CREATE TABLE games (
+      id INTEGER PRIMARY KEY,
+      code TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      password_hash TEXT,
+      created_at TEXT NOT NULL,
+      ended_at TEXT
+    ) STRICT;
+    CREATE TABLE players (
+      id INTEGER PRIMARY KEY,
+      game_id INTEGER NOT NULL REFERENCES games (id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      picture TEXT,
+      created_at TEXT NOT NULL
+    ) STRICT;
+    CREATE TABLE tasks (
+      id INTEGER PRIMARY KEY,
+      game_id INTEGER NOT NULL REFERENCES games (id) ON DELETE CASCADE,
+      name TEXT,
+      created_at TEXT NOT NULL
+    ) STRICT;
+    CREATE TABLE scores (
+      task_id INTEGER NOT NULL REFERENCES tasks (id) ON DELETE CASCADE,
+      player_id INTEGER NOT NULL REFERENCES players (id) ON DELETE CASCADE,
+      score INTEGER NOT NULL,
+      bonus INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (task_id, player_id)
+    ) STRICT, WITHOUT ROWID;
+  `);
 
   if (legacy) {
     copyLegacyRows(db);
@@ -119,10 +119,10 @@ function createTables(db: DatabaseSync) {
   }
 
   db.exec(`
-		CREATE INDEX players_game ON players (game_id);
-		CREATE INDEX tasks_game ON tasks (game_id);
-		CREATE INDEX scores_player ON scores (player_id);
-	`);
+    CREATE INDEX players_game ON players (game_id);
+    CREATE INDEX tasks_game ON tasks (game_id);
+    CREATE INDEX scores_player ON scores (player_id);
+  `);
 }
 
 /**
@@ -134,19 +134,19 @@ function copyLegacyRows(db: DatabaseSync) {
   const iso = (column: string) => `strftime('%Y-%m-%dT%H:%M:%fZ', ${column})`;
   const insertGame = db.prepare(
     `INSERT INTO games (code, name, created_at, ended_at)
-		 SELECT ?, name, coalesce(${iso("created_at")}, ${iso("'now'")}), ${iso("ended_at")}
-		 FROM legacy_games WHERE id = ?`,
+     SELECT ?, name, coalesce(${iso("created_at")}, ${iso("'now'")}), ${iso("ended_at")}
+     FROM legacy_games WHERE id = ?`,
   );
   const insertPlayers = db.prepare(
     `INSERT INTO players (id, game_id, name, picture, created_at)
-		 SELECT id, ?, name, replace(image_path, '/uploads/players/', ''),
-		        coalesce(${iso("created_at")}, ${iso("'now'")})
-		 FROM legacy_players WHERE game_id = ?`,
+     SELECT id, ?, name, replace(image_path, '/uploads/players/', ''),
+            coalesce(${iso("created_at")}, ${iso("'now'")})
+     FROM legacy_players WHERE game_id = ?`,
   );
   const insertTasks = db.prepare(
     `INSERT INTO tasks (id, game_id, name, created_at)
-		 SELECT id, ?, name, coalesce(${iso("created_at")}, ${iso("'now'")})
-		 FROM legacy_tasks WHERE game_id = ?`,
+     SELECT id, ?, name, coalesce(${iso("created_at")}, ${iso("'now'")})
+     FROM legacy_tasks WHERE game_id = ?`,
   );
 
   const codes = new Set<string>();
@@ -164,10 +164,29 @@ function copyLegacyRows(db: DatabaseSync) {
 
   // The joins leave out scores whose task or player no longer exists.
   db.exec(`
-		INSERT INTO scores (task_id, player_id, score, bonus)
-		SELECT s.task_id, s.player_id, CAST(s.score AS INTEGER), CAST(coalesce(s.bonus_points, 0) AS INTEGER)
-		FROM legacy_scores s
-		JOIN tasks t ON t.id = s.task_id
-		JOIN players p ON p.id = s.player_id
-	`);
+    INSERT INTO scores (task_id, player_id, score, bonus)
+    SELECT s.task_id, s.player_id, CAST(s.score AS INTEGER), CAST(coalesce(s.bonus_points, 0) AS INTEGER)
+    FROM legacy_scores s
+    JOIN tasks t ON t.id = s.task_id
+    JOIN players p ON p.id = s.player_id
+  `);
+}
+
+/** Version 2. A session is one browser that signed in as a host. */
+function createSessions(db: DatabaseSync) {
+  db.exec(`
+    CREATE TABLE sessions (
+      -- The hash of the token in the browser's cookie.
+      id TEXT PRIMARY KEY,
+      -- Set by an admin sign-in. It counts while it matches the current admin password.
+      admin_key TEXT,
+      created_at TEXT NOT NULL
+    ) STRICT, WITHOUT ROWID;
+    -- The games a session may host without being the admin.
+    CREATE TABLE session_games (
+      session_id TEXT NOT NULL REFERENCES sessions (id) ON DELETE CASCADE,
+      game_id INTEGER NOT NULL REFERENCES games (id) ON DELETE CASCADE,
+      PRIMARY KEY (session_id, game_id)
+    ) STRICT, WITHOUT ROWID;
+  `);
 }
