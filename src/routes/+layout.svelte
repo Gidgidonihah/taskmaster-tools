@@ -5,8 +5,8 @@
   let { children }: LayoutProps = $props();
 </script>
 
-<header>
-  <a href="/">TM-Tools</a>
+<header class="topbar">
+  <a href="/" class="brand">TM-Tools</a>
 </header>
 
 <main>
