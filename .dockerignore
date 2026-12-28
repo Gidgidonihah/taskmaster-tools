@@ -1,0 +1,11 @@
+.git
+node_modules
+.svelte-kit
+build
+data
+docs
+tests
+.test-data
+test-results
+.env
+overhaul-plan.md

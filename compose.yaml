@@ -1,0 +1,14 @@
+services:
+  tm-tools:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Who may create games. Leave it unset and anyone may.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - data:/data
+
+volumes:
+  data:
