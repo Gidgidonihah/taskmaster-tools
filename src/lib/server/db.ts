@@ -20,7 +20,7 @@ export function newCode(): string {
  * user_version. Add new entries at the end and never change an old one,
  * because existing databases have already run it.
  */
-const migrations: ((db: DatabaseSync) => void)[] = [createTables, createSessions];
+const migrations: ((db: DatabaseSync) => void)[] = [createTables, createSessions, planTasks];
 
 /** Opens the database, creating or upgrading it as needed. */
 export function openDatabase(path: string): DatabaseSync {
@@ -188,5 +188,13 @@ function createSessions(db: DatabaseSync) {
       game_id INTEGER NOT NULL REFERENCES games (id) ON DELETE CASCADE,
       PRIMARY KEY (session_id, game_id)
     ) STRICT, WITHOUT ROWID;
+  `);
+}
+
+function planTasks(db: DatabaseSync) {
+  // A task can be entered before the party. It has no scores until scored_at is set.
+  db.exec(`
+    ALTER TABLE tasks ADD COLUMN scored_at TEXT;
+    UPDATE tasks SET scored_at = created_at;
   `);
 }

@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { expect, test } from "vitest";
-import { fields, GameCode, GameName, GamePassword, messages } from "./forms.ts";
+import { fields, GameCode, GameName, GamePassword, messages, readScores } from "./forms.ts";
 
 test("a game's name is trimmed and has 1 to 60 characters", () => {
   expect(v.parse(GameName, "  Friday  ")).toBe("Friday");
@@ -41,4 +41,38 @@ test("a file in a form counts as a missing field", () => {
   data.set("name", "Friday");
   data.set("upload", new Blob(["x"]), "x.txt");
   expect(fields(data)).toEqual({ name: "Friday" });
+});
+
+test("the score form gives each player points and a bonus", () => {
+  const players = [
+    { id: 1, name: "Alex" },
+    { id: 2, name: "Cami" },
+    { id: 3, name: "Sam" },
+  ];
+  const { scores, problems } = readScores(
+    { "points-1": "5", "points-2": "3", "other-2": " -2 ", "bonus-2": "1", "other-3": "12" },
+    players,
+  );
+  expect(problems).toEqual({});
+  expect(scores).toEqual([
+    { playerId: 1, score: 5, bonus: 0 },
+    // A typed number wins over the button.
+    { playerId: 2, score: -2, bonus: 1 },
+    { playerId: 3, score: 12, bonus: 0 },
+  ]);
+});
+
+test("the score form names each player without a usable score", () => {
+  const players = [
+    { id: 1, name: "Alex" },
+    { id: 2, name: "Cami" },
+    { id: 3, name: "Sam" },
+  ];
+  const { scores, problems } = readScores(
+    { "points-2": "4", "bonus-2": "half", "other-3": "1000" },
+    players,
+  );
+  expect(scores).toEqual([]);
+  expect(Object.keys(problems)).toEqual(["points-1", "points-2", "points-3"]);
+  expect(problems["points-1"]).toBe("Give Alex a score.");
 });
