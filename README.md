@@ -3,9 +3,24 @@
 A scoreboard for Taskmaster-style party games. A host enters scores on a phone
 or tablet, and the audience watches the scoreboard on a TV.
 
-The app is being rebuilt on this branch. Games can be created, ended,
-reopened and deleted. Players, scores and the scoreboard itself come next. The
-old code is on `master` .
+The app is being rebuilt on this branch. The host's screens are done: players
+with pictures, planned tasks, scores with corrections, and ending a game. The
+scoreboard itself comes next. The old code is on `master` .
+
+## Hosting a game
+
+A game has two screens, and both work on a phone, on a tablet and with a
+keyboard alone.
+
+- **Setup:** add the players, with a picture if you like, and enter the tasks
+  you plan to play. A new game can start with the players of an earlier one.
+- **Score:** pick the next task, tap each player's points from 0 to 5 or type
+  another number, and save. Bonus points are a field of their own. Every task
+  so far can have its scores edited or be deleted, and the game is ended here
+  after the last task.
+
+An ended game is kept and can be reopened. Until then nothing in it can
+change.
 
 - [docs/behavior.md](docs/behavior.md) : what the app does, and what changes
 - [docs/legacy/](docs/legacy/) : how the old app looks
@@ -42,15 +57,16 @@ address, the server refuses sign-ins from it for 15 minutes.
 All are environment variables, and all but `ORIGIN` are optional. A wrong
 value stops the start with a message that names it.
 
-| Variable         | Meaning                                               | Default |
-| ---------------- | ----------------------------------------------------- | ------- |
-| `ORIGIN`         | The address people type to reach the app              | None    |
-| `ADMIN_PASSWORD` | Who may create games, at least 8 characters           | Anyone  |
-| `GAME_TTL_HOURS` | Games are deleted this long after they are created    | Kept    |
-| `UPLOADS`        | Whether players can have pictures: `on` or `off`      | `on`    |
-| `DATA_DIR`       | The folder for the database and the uploaded pictures | `data`  |
-| `PORT`           | The port the server listens on                        | `3000`  |
-| `TZ`             | The time zone of the dates on the host's pages        | UTC     |
+| Variable          | Meaning                                               | Default            |
+| ----------------- | ----------------------------------------------------- | ------------------ |
+| `ORIGIN`          | The address people type to reach the app              | None               |
+| `ADMIN_PASSWORD`  | Who may create games, at least 8 characters           | Anyone             |
+| `GAME_TTL_HOURS`  | Games are deleted this long after they are created    | Kept               |
+| `UPLOADS`         | Whether players can have pictures: `on` or `off`      | `on`               |
+| `DATA_DIR`        | The folder for the database and the uploaded pictures | `data`             |
+| `PORT`            | The port the server listens on                        | `3000`             |
+| `BODY_SIZE_LIMIT` | The largest form, which bounds a picture upload       | `20M` in the image |
+| `TZ`              | The time zone of the dates on the host's pages        | UTC                |
 
 Behind a reverse proxy, also set `ADDRESS_HEADER=X-Forwarded-For` and
 `XFF_DEPTH=1` , so that the limit on wrong passwords counts per visitor and
@@ -77,6 +93,9 @@ built-in module, Biome, Vitest and Playwright.
 - `src/env.ts` : the settings
 - `src/lib/server/db.ts` : the database and its migrations
 - `src/lib/server/games.ts` and `sessions.ts` : games, and who may host them
+- `src/lib/server/play.ts` and `pictures.ts` : players, tasks, scores and pictures
 - `src/lib/forms.ts` : the rules for everything a person types
+- `src/lib/*.svelte` : the parts the screens share
+- `docs/design/mockup.html` : the design the host's screens follow
 - `src/routes/` : the pages
 - `tests/` : the browser tests, which run in Chromium and WebKit
