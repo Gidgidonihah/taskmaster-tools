@@ -7,6 +7,6 @@ let database: DatabaseSync | undefined;
 
 /** The database, opened on first use. */
 export function db(): DatabaseSync {
-	database ??= openDatabase(join(DATA_DIR, "db", "tm-tools.db"));
-	return database;
+  database ??= openDatabase(join(DATA_DIR, "db", "tm-tools.db"));
+  return database;
 }
