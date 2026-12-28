@@ -6,10 +6,18 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
-FROM node:26-alpine
-ENV NODE_ENV=production DATA_DIR=/data PORT=3000
+# The packages the built app loads at run time. Only sharp, which is not bundled.
+FROM node:26-alpine AS packages
 WORKDIR /app
-# The build output carries its own dependencies, so no node_modules is needed.
+RUN npm install --global pnpm@12.31.0
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+
+FROM node:26-alpine
+# A photo from a phone is larger than the 512 kilobytes a form may have by default.
+ENV NODE_ENV=production DATA_DIR=/data PORT=3000 BODY_SIZE_LIMIT=20M
+WORKDIR /app
+COPY --from=packages /app/node_modules node_modules
 COPY --from=build /app/build build
 COPY --from=build /app/package.json .
 RUN mkdir /data && chown node:node /data

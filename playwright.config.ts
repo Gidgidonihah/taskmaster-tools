@@ -7,7 +7,7 @@ export const OPEN_SERVER = "http://localhost:4174";
 
 // The tests run against the built app. Each server gets an empty database.
 const server = (url: string, name: string, settings: string) => ({
-  command: `rm -rf .test-data/${name} && DATA_DIR=.test-data/${name} ORIGIN=${url} PORT=${new URL(url).port} ${settings} node build`,
+  command: `rm -rf .test-data/${name} && DATA_DIR=.test-data/${name} BODY_SIZE_LIMIT=20M ORIGIN=${url} PORT=${new URL(url).port} ${settings} node build`,
   url: `${url}/health`,
   reuseExistingServer: false,
 });
