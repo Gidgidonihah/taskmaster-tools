@@ -1,0 +1,9 @@
+globs:
+  - "**/*.md"
+gitignore: true
+ignores:
+  - .git
+  - overhaul-plan.md
+config:
+  # Tables have long lines.
+  MD013: false
