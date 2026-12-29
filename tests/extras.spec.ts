@@ -17,10 +17,10 @@ test("the host plays sounds on the scoreboard", async ({ page: host, context }) 
   await board.goto(`/${code}`);
   const playing = () => board.locator("main").getAttribute("data-playing");
 
-  // A scoreboard is silent until someone taps its sound button.
-  await host.getByRole("button", { name: "taskmaster theme" }).click();
-  await board.getByRole("button", { name: "Turn sound on" }).click();
+  // Sound is on from the start. A browser holds it back until the page is touched anywhere.
+  await board.locator("main").click({ position: { x: 300, y: 600 } });
   await expect(board.getByRole("button", { name: "Turn sound off" })).toBeVisible();
+  await expect(board.getByText("Tap the screen for sound")).toBeHidden();
   expect(await playing()).toBeNull();
 
   // A tap on the soundboard keeps what the host has entered so far.
@@ -33,12 +33,10 @@ test("the host plays sounds on the scoreboard", async ({ page: host, context }) 
   await scan(host);
   await scan(board);
 
-  // The volume is the game's, so it survives a reload.
+  // The volume is the game's. It is still set after a visit to another page.
   const saved = host.waitForResponse((answer) => answer.url().includes("?/volume"));
   await host.getByLabel("Volume").fill("40");
   await saved;
-  await host.reload();
-  await expect(host.getByLabel("Volume")).toHaveValue("40");
 
   // A sound of its own for saved scores.
   await host.getByRole("link", { name: "Setup", exact: true }).click();
@@ -48,10 +46,56 @@ test("the host plays sounds on the scoreboard", async ({ page: host, context }) 
   await expect(host.getByLabel("When scores are saved")).toHaveValue("taskmaster-theme.mp3");
   await scan(host);
   await host.getByRole("link", { name: "Score", exact: true }).click();
+  await expect(host.getByLabel("Volume")).toHaveValue("40");
   await score(host, { Alex: 1, Cami: 2 });
   await expect.poll(playing).toBe("taskmaster-theme.mp3");
   await board.getByRole("button", { name: "Turn sound off" }).click();
   expect(await playing()).toBeNull();
+  await expect(board.getByRole("button", { name: "Turn sound on" })).toBeVisible();
+});
+
+test("a countdown reaches zero on every screen and plays its sound", async ({
+  page: host,
+  context,
+}) => {
+  await signInAsAdmin(host);
+  const code = await createGame(host, unique("Count"));
+  const board = await context.newPage();
+  await board.goto(`/${code}`);
+  await board.locator("main").click({ position: { x: 300, y: 600 } });
+  await expect(board.getByRole("button", { name: "Turn sound off" })).toBeVisible();
+
+  await host.getByLabel("Minutes").fill("0");
+  await host.getByLabel("Seconds").fill("0");
+  await host.getByRole("button", { name: "Start countdown" }).click();
+  await expect(host.getByRole("alert")).toHaveText("Give a time between 1 second and 100 minutes.");
+  await scan(host);
+
+  await host.getByLabel("Seconds").fill("3");
+  await host.getByLabel("Sound at the end").selectOption({ label: "air horn taskmaster" });
+  await host.getByRole("button", { name: "Start countdown" }).click();
+  // It counts down from three seconds, and a screen opened later joins in.
+  await expect(board.locator("time")).toHaveText(/^0:0[12]\.\d$/);
+  const late = await context.newPage();
+  await late.goto(`/${code}`);
+  await expect(late.locator("time")).toHaveText(/^0:0[012]\.\d$/);
+  expect(await board.locator("main").getAttribute("data-playing")).toBeNull();
+
+  await expect
+    .poll(() => board.locator("main").getAttribute("data-playing"))
+    .toBe("air-horn-taskmaster.mp3");
+  for (const screen of [board, late, host]) {
+    await expect(screen.locator("time")).toHaveText("0:00.0");
+  }
+
+  // The form remembers the time and the sound, and a reset brings the stopwatch back.
+  await host.reload();
+  await expect(host.getByLabel("Seconds")).toHaveValue("3");
+  await expect(host.getByLabel("Sound at the end")).toHaveValue("air-horn-taskmaster.mp3");
+  await host.getByRole("button", { name: "Reset" }).click();
+  await expect(board.locator("time")).toBeHidden();
+  await host.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(board.locator("time")).toHaveText(/^0:0[01]\.\d$/);
 });
 
 test("a stopwatch started by the host shows the same time on every screen", async ({

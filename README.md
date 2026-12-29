@@ -52,11 +52,16 @@ frame, the seal and the font.
   scoreboard, one sound at a time. "Stop the sound" and the volume are next
   to the buttons. Setup chooses a sound for saved scores and one for the end
   of the game.
-- **A scoreboard is silent until someone taps its sound button**, in the
-  corner. Browsers allow no sound before a tap.
+- **A scoreboard has its sound on.** A browser plays nothing until the page
+  is touched, so the board says "Tap the screen for sound" until someone taps
+  or presses a key anywhere on it. The speaker button in the corner turns
+  the sound off.
 - **Stopwatch:** Start, Stop and Reset are on the Score screen. The
   scoreboard shows the time in large digits while it runs, and until it is
   reset. The server keeps the start, so every screen shows the same time.
+- **Countdown:** give minutes and seconds and a sound for the end. The
+  scoreboard counts down to zero and plays the sound. The form remembers the
+  time and the sound for the next task.
 - **Full screen:** the button in the scoreboard's corner. An iPhone has no
   full screen for web pages. On an iPad or iPhone, "Add to Home Screen" opens
   the scoreboard without the browser's bars.
