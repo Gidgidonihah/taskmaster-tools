@@ -88,20 +88,24 @@ for (const [device, viewport] of Object.entries(sizes)) {
       await expect(row("Task 2")).toBeHidden();
       await scan(page);
 
-      // Score the first planned task: a button, a typed number and a bonus.
+      // Score the first planned task, with a bonus point.
       await page.getByRole("link", { name: "Score", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Score a task" })).toBeVisible();
       await expect(page.getByLabel("Task", { exact: true })).toHaveValue(/\d+/);
       await expect(page.getByLabel("Task name (optional)")).toBeHidden();
-      await points("Alex", "5").click();
-      await points("Cami", "3").click();
+      // Three players, so the numbers to pick from are 0 to 3.
+      await expect(
+        page.getByRole("group", { name: "Points for Alex" }).getByRole("radio"),
+      ).toHaveCount(4);
+      await points("Alex", "3").click();
+      await points("Cami", "2").click();
       await page.getByLabel("Bonus points for Cami").fill("1");
-      await page.getByLabel("Another number of points for Samuel").fill("12");
+      await points("Samuel", "0").click();
       await page.getByRole("button", { name: "Save scores" }).click();
       await expect(status).toHaveText("The scores are saved.");
       const standings = page.getByRole("region", { name: "Standings" }).getByRole("listitem");
-      await expect(standings).toHaveText([/Samuel\s*12/, /Alex\s*5/, /Cami\s*4/]);
-      await expect(row("Tall tower")).toContainText("Samuel 12 · Alex 5 · Cami 3 +1 bonus");
+      await expect(standings).toHaveText([/Alex\s*3/, /Cami\s*3/, /Samuel\s*0/]);
+      await expect(row("Tall tower")).toContainText("Alex 3 · Cami 2 +1 bonus · Samuel 0");
       await scan(page);
 
       // A task that was not planned, sent with a score missing.
@@ -122,7 +126,7 @@ for (const [device, viewport] of Object.entries(sizes)) {
       await points("Samuel", "0").click();
       await page.getByRole("button", { name: "Save scores" }).click();
       await expect(status).toHaveText("The scores are saved.");
-      await expect(standings).toHaveText([/Samuel\s*12/, /Alex\s*6/, /Cami\s*6/]);
+      await expect(standings).toHaveText([/Cami\s*5/, /Alex\s*4/, /Samuel\s*0/]);
 
       // Correct a score, then delete a task.
       await page.getByRole("link", { name: "Edit scores of Surprise" }).click();
@@ -131,15 +135,15 @@ for (const [device, viewport] of Object.entries(sizes)) {
         page.getByRole("group", { name: "Points for Cami" }).getByRole("radio", { name: "2" }),
       ).toBeChecked();
       await scan(page);
-      await points("Cami", "4").click();
+      await points("Cami", "3").click();
       await page.getByRole("button", { name: "Save changes" }).click();
       await expect(status).toHaveText("The task is changed.");
-      await expect(standings).toHaveText([/Samuel\s*12/, /Cami\s*8/, /Alex\s*6/]);
+      await expect(standings).toHaveText([/Cami\s*6/, /Alex\s*4/, /Samuel\s*0/]);
 
       await page.getByRole("button", { name: "Delete Tall tower" }).click();
       await page.getByRole("dialog").getByRole("button", { name: "Delete task" }).click();
       await expect(status).toHaveText("The task is deleted.");
-      await expect(standings).toHaveText([/Cami\s*4/, /Alex\s*1/, /Samuel\s*0/]);
+      await expect(standings).toHaveText([/Cami\s*3/, /Alex\s*1/, /Samuel\s*0/]);
 
       // The scoreboard link as a QR code.
       await page.getByRole("button", { name: "Show QR code" }).click();
@@ -193,8 +197,8 @@ test("a game is played with the keyboard alone", async ({ page, browserName }) =
   await createGame(page, unique("Keys"));
   // Safari reaches links with Option and Tab.
   const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
-  const tabTo = async (name: string, role: "link" | "button" | "textbox" | "radio") => {
-    const target = page.getByRole(role, { name, exact: true }).first();
+  const tabTo = async (name: string, role: "link" | "button" | "textbox" | "radio", nth = 0) => {
+    const target = page.getByRole(role, { name, exact: true }).nth(nth);
     for (let presses = 0; presses < 80; presses++) {
       await page.keyboard.press(tab);
       if (await target.evaluate((element) => element === document.activeElement)) return;
@@ -222,15 +226,16 @@ test("a game is played with the keyboard alone", async ({ page, browserName }) =
   await expect(page.getByRole("button", { name: "Save scores" })).toBeVisible();
   // Tab reaches the first number of a player, and the arrow keys choose one.
   await tabTo("0", "radio");
-  for (let presses = 0; presses < 5; presses++) await page.keyboard.press("ArrowRight");
-  await tabTo("Another number of points for Cami", "textbox");
-  await page.keyboard.type("3");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await tabTo("0", "radio", 1);
+  await page.keyboard.press("ArrowRight");
   await tabTo("Save scores", "button");
   await page.keyboard.press("Enter");
   await expect(status).toHaveText("The scores are saved.");
   await expect(page.getByRole("region", { name: "Standings" }).getByRole("listitem")).toHaveText([
-    /Alex\s*5/,
-    /Cami\s*3/,
+    /Alex\s*2/,
+    /Cami\s*1/,
   ]);
 
   await tabTo("End game…", "button");

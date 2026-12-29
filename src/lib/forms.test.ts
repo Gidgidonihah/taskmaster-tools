@@ -50,14 +50,13 @@ test("the score form gives each player points and a bonus", () => {
     { id: 3, name: "Sam" },
   ];
   const { scores, problems } = readScores(
-    { "points-1": "5", "points-2": "3", "other-2": " -2 ", "bonus-2": "1", "other-3": "12" },
+    { "points-1": "5", "points-2": "3", "bonus-2": " -1 ", "points-3": "12" },
     players,
   );
   expect(problems).toEqual({});
   expect(scores).toEqual([
     { playerId: 1, score: 5, bonus: 0 },
-    // A typed number wins over the button.
-    { playerId: 2, score: -2, bonus: 1 },
+    { playerId: 2, score: 3, bonus: -1 },
     { playerId: 3, score: 12, bonus: 0 },
   ]);
 });
@@ -69,7 +68,7 @@ test("the score form names each player without a usable score", () => {
     { id: 3, name: "Sam" },
   ];
   const { scores, problems } = readScores(
-    { "points-2": "4", "bonus-2": "half", "other-3": "1000" },
+    { "points-2": "4", "bonus-2": "half", "points-3": "1000" },
     players,
   );
   expect(scores).toEqual([]);

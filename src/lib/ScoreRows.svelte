@@ -1,8 +1,7 @@
 <script lang="ts">
   import Avatar from "./Avatar.svelte";
 
-  // One row for each player: tap a number from 0 to 5 or type another, and
-  // add bonus points. readScores in forms.ts reads these fields.
+  // One row for each player: tap a number of points, and add bonus points. readScores in forms.ts reads these fields.
   interface Props {
     players: { id: number; name: string; picture: string | null; total: number }[];
     /** What the fields start with, by field name. */
@@ -12,6 +11,15 @@
   }
 
   let { players, values = {}, problems = {} }: Props = $props();
+
+  // As many points as there are players, as on the show. A score from before
+  // that is outside that range keeps a button of its own, so that editing a
+  // task does not lose it.
+  const choices = (current: string | undefined) => {
+    const numbers = Array.from({ length: players.length + 1 }, (_, points) => points);
+    const kept = Number(current);
+    return current === undefined || numbers.includes(kept) ? numbers : [...numbers, kept];
+  };
 </script>
 
 <ul class="list">
@@ -21,7 +29,7 @@
       <span class="who">{player.name}<small>{player.total} so far</small></span>
       <fieldset aria-describedby={problems[`points-${player.id}`] ? `problem-${player.id}` : undefined}>
         <legend class="sr">Points for {player.name}</legend>
-        {#each [0, 1, 2, 3, 4, 5] as points (points)}
+        {#each choices(values[`points-${player.id}`]) as points (points)}
           <label class="chip">
             <input
               type="radio"
@@ -32,15 +40,6 @@
             <span>{points}</span>
           </label>
         {/each}
-        <label class="other">
-          <span class="sr">Another number of points for {player.name}</span>
-          <input
-            name="other-{player.id}"
-            placeholder="Other"
-            autocomplete="off"
-            defaultValue={values[`other-${player.id}`] ?? ""}
-          />
-        </label>
       </fieldset>
       <label class="bonus">
         <span>Bonus <span class="sr">points for {player.name}</span></span>
@@ -96,11 +95,6 @@
     outline-offset: 2px;
   }
 
-  .other input {
-    width: 4.5rem;
-    text-align: center;
-  }
-
   .bonus {
     display: flex;
     align-items: center;
@@ -125,7 +119,7 @@
       flex-basis: calc(100% - 4rem);
     }
 
-    /* The numbers take one line, and "Other" shares the next one with the bonus. */
+    /* The numbers and the bonus share the row's lines. */
     fieldset {
       display: contents;
     }

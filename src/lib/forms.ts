@@ -60,15 +60,12 @@ export interface Score {
 
 const WHOLE = /^-?\d{1,3}$/;
 
-/**
- * Reads the score form: for each player a number button (points-ID), a typed
- * number that wins over the button (other-ID), and bonus points (bonus-ID).
- */
+/** Reads the score form: for each player a number button (points-ID) and bonus points (bonus-ID). */
 export function readScores(input: Record<string, string>, players: { id: number; name: string }[]) {
   const problems: Record<string, string> = {};
   const scores: Score[] = [];
   for (const { id, name } of players) {
-    const points = (input[`other-${id}`] ?? "").trim() || input[`points-${id}`];
+    const points = input[`points-${id}`];
     const bonus = (input[`bonus-${id}`] ?? "").trim() || "0";
     if (points === undefined) problems[`points-${id}`] = `Give ${name} a score.`;
     else if (!WHOLE.test(points) || !WHOLE.test(bonus)) {

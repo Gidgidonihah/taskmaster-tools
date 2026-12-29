@@ -14,8 +14,9 @@ keyboard alone.
 
 - **Setup:** add the players, with a picture if you like, and enter the tasks
   you plan to play. A new game can start with the players of an earlier one.
-- **Score:** pick the next task, tap each player's points from 0 to 5 or type
-  another number, and save. Bonus points are a field of their own. Every task
+- **Score:** pick the next task, tap each player's points, and save. The
+  numbers run from 0 to the number of players. Bonus points are a field of
+  their own and can be negative. Every task
   so far can have its scores edited or be deleted, and the game is ended here
   after the last task.
 

@@ -18,7 +18,7 @@ export const load: PageServerLoad = (event) => {
   // The fields of the score form, filled with the scores the task has.
   const values: Record<string, string> = {};
   for (const { playerId, score, bonus } of task.scores) {
-    values[score >= 0 && score <= 5 ? `points-${playerId}` : `other-${playerId}`] = String(score);
+    values[`points-${playerId}`] = String(score);
     if (bonus !== 0) values[`bonus-${playerId}`] = String(bonus);
   }
   return {
