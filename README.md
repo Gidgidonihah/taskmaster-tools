@@ -129,8 +129,9 @@ Behind a reverse proxy, also set `ADDRESS_HEADER=X-Forwarded-For` and
 not for the proxy.
 
 The database is `db/tm-tools.db` in the data folder. A new version of the app
-upgrades it at the first start, and copies the file first, to
-`tm-tools.before-v6.db` for example. Copy the data folder to back it up.
+upgrades it at the first start, and copies the file first, to a name like
+`tm-tools.db.before-v6.2026-12-29T03-01-26.898Z` . Copy the data folder to
+back it up.
 
 ## Develop
 
@@ -145,7 +146,8 @@ pnpm format                    # fix formatting and lint findings
 ```
 
 On a machine with Docker and no Node, `scripts/check-in-docker.sh` runs the
-same checks and lints the `Dockerfile` .
+same checks and lints the `Dockerfile` . GitHub Actions runs `pnpm check` in
+the same image on every pull request and every push to `main` .
 
 The browser tests start the built app with `tests/material` , which has two
 generated tones and no theme. They pass without the `material` folder. One
