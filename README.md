@@ -1,4 +1,4 @@
-# TM-Tools
+# Taskmaster Tools
 
 A scoreboard for Taskmaster-style party games. A host enters scores on a phone
 or tablet, and the audience watches the scoreboard on a TV.
@@ -171,6 +171,15 @@ built-in module, Biome, Vitest and Playwright.
   and what this one does with each behavior
 - [docs/screenshots/](docs/screenshots/) : the pictures above, and whose photos they use
 
-## License
+## Contributing
 
-[MIT](LICENSE)
+See [CONTRIBUTING.md](CONTRIBUTING.md) .
+
+## License and the show's material
+
+The code is under the [MIT license](LICENSE) .
+
+This is a fan project. It is not affiliated with or endorsed by Taskmaster or
+its makers. The files in `material/` (the background, the frame, the seal and
+the sounds) and the look they give the scoreboard come from the show and are
+the property of its owners. The MIT license does not cover them.
