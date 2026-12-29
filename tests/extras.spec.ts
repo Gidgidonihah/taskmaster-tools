@@ -25,9 +25,11 @@ test("the host plays sounds on the scoreboard", async ({ page: host, context }) 
 
   // A tap on the soundboard keeps what the host has entered so far.
   await host.getByLabel("Bonus points for Cami").fill("2");
-  await host.getByRole("button", { name: "taskmaster theme" }).click();
-  await expect.poll(playing).toBe("taskmaster-theme.mp3");
+  await host.getByRole("button", { name: "long tone" }).click();
+  await expect.poll(playing).toBe("long-tone.wav");
   await expect(host.getByLabel("Bonus points for Cami")).toHaveValue("2");
+  await host.getByRole("button", { name: "Clear the form" }).click();
+  await expect(host.getByLabel("Bonus points for Cami")).toHaveValue("");
   await host.getByRole("button", { name: "Stop the sound" }).click();
   await expect.poll(playing).toBeNull();
   await scan(host);
@@ -40,15 +42,15 @@ test("the host plays sounds on the scoreboard", async ({ page: host, context }) 
 
   // A sound of its own for saved scores.
   await host.getByRole("link", { name: "Setup", exact: true }).click();
-  await host.getByLabel("When scores are saved").selectOption({ label: "taskmaster theme" });
+  await host.getByLabel("When scores are saved").selectOption({ label: "long tone" });
   await host.getByRole("button", { name: "Save sounds" }).click();
   await expect(host.getByRole("status")).toHaveText("The sounds are saved.");
-  await expect(host.getByLabel("When scores are saved")).toHaveValue("taskmaster-theme.mp3");
+  await expect(host.getByLabel("When scores are saved")).toHaveValue("long-tone.wav");
   await scan(host);
   await host.getByRole("link", { name: "Score", exact: true }).click();
   await expect(host.getByLabel("Volume")).toHaveValue("40");
   await score(host, { Alex: 1, Cami: 2 });
-  await expect.poll(playing).toBe("taskmaster-theme.mp3");
+  await expect.poll(playing).toBe("long-tone.wav");
   await board.getByRole("button", { name: "Turn sound off" }).click();
   expect(await playing()).toBeNull();
   await expect(board.getByRole("button", { name: "Turn sound on" })).toBeVisible();
@@ -72,7 +74,7 @@ test("a countdown reaches zero on every screen and plays its sound", async ({
   await scan(host);
 
   await host.getByLabel("Seconds").fill("3");
-  await host.getByLabel("Sound at the end").selectOption({ label: "air horn taskmaster" });
+  await host.getByLabel("Sound at the end").selectOption({ label: "beep" });
   await host.getByRole("button", { name: "Start countdown" }).click();
   // It counts down from three seconds, and a screen opened later joins in.
   await expect(board.locator("time")).toHaveText(/^0:0[12]\.\d$/);
@@ -82,8 +84,8 @@ test("a countdown reaches zero on every screen and plays its sound", async ({
   expect(await board.locator("main").getAttribute("data-playing")).toBeNull();
 
   await expect
-    .poll(() => board.locator("main").getAttribute("data-playing"))
-    .toBe("air-horn-taskmaster.mp3");
+    .poll(() => board.locator("main").getAttribute("data-playing"), { intervals: [100] })
+    .toBe("beep.wav");
   for (const screen of [board, late, host]) {
     await expect(screen.locator("time")).toHaveText("0:00.0");
   }
@@ -91,7 +93,7 @@ test("a countdown reaches zero on every screen and plays its sound", async ({
   // The form remembers the time and the sound, and a reset brings the stopwatch back.
   await host.reload();
   await expect(host.getByLabel("Seconds")).toHaveValue("3");
-  await expect(host.getByLabel("Sound at the end")).toHaveValue("air-horn-taskmaster.mp3");
+  await expect(host.getByLabel("Sound at the end")).toHaveValue("beep.wav");
   await host.getByRole("button", { name: "Reset" }).click();
   await expect(board.locator("time")).toBeHidden();
   await host.getByRole("button", { name: "Start", exact: true }).click();

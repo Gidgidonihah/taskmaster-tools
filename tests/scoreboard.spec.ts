@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import type { Page } from "@playwright/test";
+import { HAS_THEME, THEMED_SERVER } from "../playwright.config.ts";
 import {
   addPlayers,
   createGame,
@@ -30,8 +31,6 @@ test("the scoreboard follows the host, from the first player to the winner", asy
   const code = await createGame(host, unique("Live"));
   const board = await context.newPage();
   await board.setViewportSize({ width: 1920, height: 1080 });
-  // The stored screenshots leave the background photo out. With it each one is several megabytes.
-  await board.route("**/show/theme/background.jpg", (route) => route.fulfill({ status: 404 }));
   await board.goto(`/${code}`);
   const players = board.locator(".player");
   await expect(board.getByText("There are no players yet.")).toBeAttached();
@@ -153,11 +152,30 @@ test("with reduced motion a total changes at once", async ({ page: host, context
 });
 
 test("the material's files are served, and nothing outside their folder", async ({ request }) => {
-  const photo = await request.get("/show/theme/background.jpg");
-  expect(photo.headers()["content-type"]).toBe("image/jpeg");
-  expect((await request.get("/show/theme/missing.png")).status()).toBe(404);
-  expect((await request.get("/show/%2e%2e/package.json")).status()).toBe(404);
-  expect((await request.get("/show/theme/fonts/veteran_typewriter.css")).status()).toBe(404);
+  const sound = await request.get("/show/sounds/beep.wav");
+  expect(sound.headers()["content-type"]).toBe("audio/wav");
+  expect((await request.get("/show/sounds/missing.wav")).status()).toBe(404);
+  expect((await request.get("/show/%2e%2e/%2e%2e/package.json")).status()).toBe(404);
+  expect((await request.get("/show/README.md")).status()).toBe(404);
+});
+
+test("with the show's files the scoreboard has the show's look", async ({ browser }) => {
+  test.skip(!HAS_THEME, "The show's files are not in this copy.");
+  const context = await browser.newContext({ baseURL: THEMED_SERVER });
+  const host = await context.newPage();
+  const code = await createGame(host, "Show", "a long password");
+  await addPlayers(host, ["Alex", "Cami", "Sam"]);
+  await score(host, { Alex: 1, Cami: 3, Sam: 2 });
+  const board = await context.newPage();
+  await board.setViewportSize({ width: 1920, height: 1080 });
+  // The stored screenshot leaves the background photo out. With it the file is several megabytes.
+  await board.route("**/show/theme/background.jpg", (route) => route.fulfill({ status: 404 }));
+  await board.goto(`/${code}`);
+  await expect(board.locator(".player")).toHaveText([/Alex\s*1/, /Sam\s*2/, /Cami\s*3/]);
+  await settled(board);
+  await scan(board);
+  await expect(board).toHaveScreenshot("show-mid-game.png");
+  await context.close();
 });
 
 test("an open scoreboard catches up after the server restarts", async ({ browser }, testInfo) => {
