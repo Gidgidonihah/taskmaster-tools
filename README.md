@@ -9,7 +9,7 @@ or tablet, and the audience watches the scoreboard on a TV.
 
 **[Try the demo](https://taskmaster-tools.onrender.com)** . It runs on a free
 host that sleeps when nobody visits, so the first page can take a minute.
-Games there are deleted after 24 hours, and players have no pictures.
+Games there are deleted after 24 hours.
 
 It runs as one container with one data folder. It has no accounts: a game has
 a 4-letter code and a password.

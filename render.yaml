@@ -13,7 +13,7 @@ services:
       - key: GAME_TTL_HOURS
         value: "24"
       - key: UPLOADS
-        value: "off"
+        value: "on"
       # Render's proxy puts the visitor's address here, so the limit on
       # wrong passwords counts per visitor.
       - key: ADDRESS_HEADER
