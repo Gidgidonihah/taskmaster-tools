@@ -207,10 +207,12 @@
   <!-- Added to an iPad's home screen, the scoreboard opens without the browser's bars. -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="apple-touch-icon" href="/show/theme/favicon/apple-touch-icon.png" />
+  {#if data.board.themed}
+    <link rel="apple-touch-icon" href="/show/theme/favicon/apple-touch-icon.png" />
+  {/if}
 </svelte:head>
 
-<main class="board" data-playing={playing || undefined}>
+<main class={["board", { themed: data.board.themed }]} data-playing={playing || undefined}>
   {#if board}
     <h1 class="sr">{board.name}</h1>
     <p class="sr" role="status">{spoken}</p>
@@ -389,8 +391,9 @@
 
 <style>
   /*
-    The show's look, carried over from the old scoreboard. The files come from
-    material/theme. Without them the board is plain: no photo, frame or font.
+    With the files of material/theme the board has the show's look, carried
+    over from the old scoreboard: the rules under .themed. Without them it is
+    plain: a dark wall, painted frames, red discs and the system's font.
     Sizes inside a player are in cqw, hundredths of the player's width, so that
     a crowded row shrinks as a whole. A player is 205 pixels wide at full size.
   */
@@ -406,6 +409,11 @@
     inset: 0;
     overflow: auto;
     padding: 20px;
+    background: radial-gradient(ellipse at top, #4a4038, #1f1b17);
+    font-family: system-ui, sans-serif;
+  }
+
+  .themed {
     background: #2b2620 url("/show/theme/background.jpg") center / cover;
     font-family: "Veteran Typewriter", "Courier New", monospace;
   }
@@ -439,7 +447,13 @@
     transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .frame::before {
+  /* Narrower than the show's frame, whose picture has a clear edge, so that two leaders side by side do not touch. */
+  :where(.board:not(.themed)) .frame {
+    margin-inline: 6cqw;
+    border: 7cqw ridge #c9a227;
+  }
+
+  .themed .frame::before {
     position: absolute;
     inset: 0;
     z-index: 1;
@@ -469,6 +483,12 @@
     object-fit: cover;
   }
 
+  .board:not(.themed) .frame :is(img, .name) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
   /* A player without a picture is shown by name. */
   .frame .name {
     display: grid;
@@ -482,16 +502,20 @@
     overflow-wrap: anywhere;
   }
 
-  /* The red disc sits behind the seal's picture, and is the seal when there is none. */
   .seal {
     display: grid;
     place-items: center;
-    background:
-      url("/show/theme/seal.png") center / contain no-repeat,
-      radial-gradient(closest-side, #9b2226 70%, transparent 72%);
+    background: radial-gradient(circle closest-side, #9b2226 88%, transparent 90%);
     color: #fff;
     font-weight: bold;
     line-height: 1;
+  }
+
+  /* The red disc stays behind the seal's picture, so the white digits always have their contrast. */
+  .themed .seal {
+    background:
+      url("/show/theme/seal.png") center / contain no-repeat,
+      radial-gradient(closest-side, #9b2226 70%, transparent 72%);
   }
 
   .player .seal {
@@ -580,7 +604,7 @@
     border: 0;
     border-radius: 0;
     background: radial-gradient(ellipse at center, rgb(255 215 0 / 90%), rgb(255 140 0 / 90%));
-    font-family: "Veteran Typewriter", "Courier New", monospace;
+    font-family: inherit;
     text-align: center;
   }
 

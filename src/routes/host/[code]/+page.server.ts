@@ -1,7 +1,7 @@
 import { fail, redirect } from "@sveltejs/kit";
 import * as v from "valibot";
 import { fields, readScores, TaskName } from "#lib/forms.ts";
-import { db } from "#lib/server/app.ts";
+import { db, knownSound, sounds } from "#lib/server/app.ts";
 import { showStopwatch } from "#lib/server/board.ts";
 import { setHidden, setVolume, startCountdown, stopwatch } from "#lib/server/games.ts";
 import {
@@ -14,7 +14,7 @@ import {
 } from "#lib/server/host.ts";
 import { tell } from "#lib/server/live.ts";
 import { deleteTask, players, saveScores, tasks } from "#lib/server/play.ts";
-import { knownSound, soundFiles, soundLabel } from "#lib/server/sounds.ts";
+import { soundLabel } from "#lib/server/sounds.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = (event) => {
@@ -24,7 +24,7 @@ export const load: PageServerLoad = (event) => {
   const all = tasks(db(), game.id);
   const scored = all.filter((task) => task.scored);
   return {
-    sounds: soundFiles().map((file) => ({ file, label: soundLabel(file) })),
+    sounds: sounds().map((file) => ({ file, label: soundLabel(file) })),
     volume: game.volume,
     // The server's clock, which the stopwatch is read against.
     now: Date.now(),

@@ -1,5 +1,11 @@
 import { defineEnvVars } from "@sveltejs/kit/env";
-import { adminPassword, dataDir, gameTtlHours, uploads } from "#lib/server/settings.ts";
+import {
+  adminPassword,
+  dataDir,
+  gameTtlHours,
+  materialDir,
+  uploads,
+} from "#lib/server/settings.ts";
 
 export const variables = defineEnvVars({
   ADMIN_PASSWORD: {
@@ -13,6 +19,10 @@ export const variables = defineEnvVars({
   UPLOADS: {
     schema: uploads,
     description: 'Whether players can have pictures: "on" or "off".',
+  },
+  MATERIAL_DIR: {
+    schema: materialDir,
+    description: "The folder with the theme and the sounds. The app runs without it.",
   },
   DATA_DIR: {
     schema: dataDir,

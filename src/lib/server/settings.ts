@@ -40,3 +40,8 @@ export function uploads(value: string | undefined): boolean {
 export function dataDir(value: string | undefined): string {
   return given(value) ?? "data";
 }
+
+/** The folder with the show's look and sounds. It may be missing. */
+export function materialDir(value: string | undefined): string {
+  return given(value) ?? "material";
+}

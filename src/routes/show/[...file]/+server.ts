@@ -1,12 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { error } from "@sveltejs/kit";
+import { MATERIAL_DIR } from "$app/env/private";
 import type { RequestHandler } from "./$types";
 
 // The address is not /material, because the build would then pack the files into the app.
 // The show's material: the theme (a background, a frame, a seal and a font) and
 // the sounds. The folder may be missing or empty. The scoreboard is then plain and silent.
-const FOLDER = resolve("material");
+const FOLDER = resolve(MATERIAL_DIR);
 
 const TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",

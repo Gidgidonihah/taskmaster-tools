@@ -13,7 +13,8 @@ test("the board orders players, hides totals on request, and reveals all at the 
   for (const name of ["Alex", "Cami", "Sam"]) addPlayer(db, id, name, null);
   const [alex, cami, sam] = players(db, id);
   const show = () => {
-    const state = board(db, gameByCode(db, code) as NonNullable<ReturnType<typeof gameByCode>>);
+    const game = gameByCode(db, code) as NonNullable<ReturnType<typeof gameByCode>>;
+    const state = board(db, game, { sounds: false, themed: false });
     return { ...state, players: state.players.map(({ name, total, top }) => [name, total, top]) };
   };
 

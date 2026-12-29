@@ -1,7 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Game } from "./games.ts";
 import { players, tasks } from "./play.ts";
-import { soundFiles } from "./sounds.ts";
 
 /** Everything the scoreboard shows. The server decides what a hidden game gives away. */
 export interface Board {
@@ -11,6 +10,8 @@ export interface Board {
   hidden: boolean;
   /** Whether there is any sound to play. */
   sounds: boolean;
+  /** Whether the show's theme is there. The board is plain without it. */
+  themed: boolean;
   /** 0 to 100. */
   volume: number;
   /** The server's clock, which the stopwatch is read against. */
@@ -39,7 +40,11 @@ export const showStopwatch = (game: Game) => ({
   countdown: game.countingDown ? game.countdownMs : null,
 });
 
-export function board(db: DatabaseSync, game: Game): Board {
+export function board(
+  db: DatabaseSync,
+  game: Game,
+  look: { sounds: boolean; themed: boolean },
+): Board {
   const ended = game.endedAt !== null;
   const hidden = game.hidden && !ended;
   const people = players(db, game.id);
@@ -49,7 +54,7 @@ export function board(db: DatabaseSync, game: Game): Board {
     code: game.code,
     ended,
     hidden,
-    sounds: soundFiles().length > 0,
+    ...look,
     volume: game.volume,
     now: Date.now(),
     stopwatch: showStopwatch(game),

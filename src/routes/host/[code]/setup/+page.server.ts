@@ -1,7 +1,7 @@
 import { fail, redirect } from "@sveltejs/kit";
 import * as v from "valibot";
 import { fields, PlayerName, TaskName } from "#lib/forms.ts";
-import { db } from "#lib/server/app.ts";
+import { db, knownSound, sounds } from "#lib/server/app.ts";
 import { deleteGame, setSounds } from "#lib/server/games.ts";
 import {
   done,
@@ -15,7 +15,7 @@ import {
 } from "#lib/server/host.ts";
 import { removePicture } from "#lib/server/pictures.ts";
 import { addPlayer, addTask, deleteTask, players, removePlayer, tasks } from "#lib/server/play.ts";
-import { knownSound, soundFiles, soundLabel } from "#lib/server/sounds.ts";
+import { soundLabel } from "#lib/server/sounds.ts";
 import { DATA_DIR } from "$app/env/private";
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -27,7 +27,7 @@ export const load: PageServerLoad = (event) => {
       .filter((task) => !task.scored)
       .map(({ id, title }) => ({ id, title })),
     uploads: uploadsOn(),
-    sounds: soundFiles().map((file) => ({ file, label: soundLabel(file) })),
+    sounds: sounds().map((file) => ({ file, label: soundLabel(file) })),
     scoreSound: game.scoreSound,
     winnerSound: game.winnerSound,
   };

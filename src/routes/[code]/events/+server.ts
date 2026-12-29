@@ -1,4 +1,4 @@
-import { db } from "#lib/server/app.ts";
+import { db, look } from "#lib/server/app.ts";
 import { board } from "#lib/server/board.ts";
 import { gameByCode } from "#lib/server/games.ts";
 import { gameOf } from "#lib/server/host.ts";
@@ -29,7 +29,7 @@ export const GET: RequestHandler = ({ params }) => {
       };
       const send = () => {
         const game = gameByCode(db(), code);
-        write(`data: ${JSON.stringify(game ? board(db(), game) : null)}\n\n`);
+        write(`data: ${JSON.stringify(game ? board(db(), game, look()) : null)}\n\n`);
       };
       const beat = setInterval(() => write(": beat\n\n"), BEAT_MS);
       const unwatch = watch(code, {
