@@ -58,7 +58,7 @@ The old code is on the `master` branch. Screenshots of it are in
 | Each player gets a score, with minus and plus buttons                 | Keep   |                                                          |
 | Each player can get bonus points on a task, kept apart from the score | Keep   | The database has 8 of them                               |
 | A score can be any whole number, also negative or above 5             | Keep   | The server refuses anything that is not a whole number   |
-| "Reset" clears the form                                               | Keep   |                                                          |
+| "Reset" clears the form                                               | Keep   | The button is "Clear the form"                           |
 | The history lists submitted tasks                                     | Keep   | Each task also shows every player's score                |
 | "Undo last" does nothing                                              | Remove | Every task has "Edit scores" and "Delete task"           |
 | At most 30 tasks                                                      | Remove | There is no limit                                        |
@@ -79,7 +79,7 @@ The old code is on the `master` branch. Screenshots of it are in
 
 | Old behavior                                                                           | New    | What the new app does                                                          |
 | -------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------ |
-| The typewriter background, a gold frame around each picture, a wax seal with the total | Keep   | The look is the reference in [legacy/](legacy/)                                |
+| The typewriter background, a gold frame around each picture, a wax seal with the total | Keep   | With the files of `material/theme` . Without them the board is plain           |
 | Players stand in one row, lowest total on the left, highest on the right               | Keep   |                                                                                |
 | Players are shown by picture and total, with no name                                   | Keep   | A player without a picture is shown by name                                    |
 | The leader's frame is larger                                                           | Keep   |                                                                                |
@@ -97,11 +97,12 @@ The old code is on the `master` branch. Screenshots of it are in
 
 ## Sounds
 
-| Old behavior                                                                                               | New    | What the new app does                                                      |
-| ---------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------- |
-| Sound is off until someone presses the button on the scoreboard, and each browser remembers the choice     | Change | The scoreboard asks for one tap to allow sound. The host controls the rest |
-| A fixed sound plays when a score arrives, another when a player is added, and the theme when the game ends | Change | Each of these is a setting that names a file or "none"                     |
-| The host cannot play a sound                                                                               | Change | See "New"                                                                  |
+| Old behavior                                                                                           | New    | What the new app does                                                    |
+| ------------------------------------------------------------------------------------------------------ | ------ | ------------------------------------------------------------------------ |
+| Sound is off until someone presses the button on the scoreboard, and each browser remembers the choice | Change | Sound is on. A browser needs one tap anywhere on the board to let it out |
+| A fixed sound plays when a score arrives, and the theme when the game ends                             | Change | A game names a file or "No sound" for saved scores and for the end       |
+| A sound plays when a player is added                                                                   | Remove | The soundboard can play one                                              |
+| The host cannot play a sound                                                                           | Change | See "New"                                                                |
 
 ## The server
 
@@ -131,6 +132,8 @@ The old code is on the `master` branch. Screenshots of it are in
 | A soundboard: the host taps a sound and the scoreboard plays it, with stop and volume       | 5     |
 | A large stopwatch on the scoreboard, run by the host                                        | 5     |
 | Full screen on the iPad                                                                     | 5     |
+| A countdown on the stopwatch, with a sound at zero                                          | 5     |
+| A plain scoreboard, and a server without sounds, when the `material` folder is missing      | 6     |
 
 ## Promised by the old README and never built
 

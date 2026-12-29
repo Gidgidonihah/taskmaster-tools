@@ -3,9 +3,24 @@
 A scoreboard for Taskmaster-style party games. A host enters scores on a phone
 or tablet, and the audience watches the scoreboard on a TV.
 
-The app is being rebuilt on this branch. The host's screens and the scoreboard
-are done, with sounds, a stopwatch and full screen. The old code is on
-`master` .
+![The scoreboard with five players](docs/screenshots/scoreboard.png)
+
+![The host's Score screen on a tablet](docs/screenshots/host.png)
+
+It runs as one container with one data folder. It has no accounts: a game has
+a 4-letter code and a password.
+
+## Run it
+
+```sh
+docker compose up --build
+```
+
+The app is then at <http://localhost:3000> . Its data is in a Docker volume.
+
+To reach it from another device, set `ORIGIN` to the address that device
+uses, for example `ORIGIN=http://192.168.1.50:3000 docker compose up` . The
+app refuses every form when the address in the browser differs from `ORIGIN` .
 
 ## Hosting a game
 
@@ -16,9 +31,8 @@ keyboard alone.
   you plan to play. A new game can start with the players of an earlier one.
 - **Score:** pick the next task, tap each player's points, and save. The
   numbers run from 0 to the number of players. Bonus points are a field of
-  their own and can be negative. Every task
-  so far can have its scores edited or be deleted, and the game is ended here
-  after the last task.
+  their own and can be negative. Every task so far can have its scores
+  edited or be deleted, and the game is ended here after the last task.
 
 An ended game is kept and can be reopened. Until then nothing in it can
 change.
@@ -42,16 +56,16 @@ link to it and show it as a QR code.
   and their total below. Players who tie for the most points share the win.
   "View game details" lists each task's points.
 
-The look comes from the files in `material/theme` : the background photo, the
-frame, the seal and the font.
+The show's look (the background photo, the frame, the seal and the font)
+comes from the files in `material/theme` . Without them the scoreboard is
+plain, as in the picture above.
 
 ## Sounds, stopwatch and full screen
 
-- **Sounds:** every audio file in `material/sounds` (`.mp3` , `.m4a` , `.ogg`
-  or `.wav`) is a button on the Score screen. A tap plays it on the
-  scoreboard, one sound at a time. "Stop the sound" and the volume are next
-  to the buttons. Setup chooses a sound for saved scores and one for the end
-  of the game.
+- **Sounds:** every audio file in `material/sounds` is a button on the Score
+  screen. A tap plays it on the scoreboard, one sound at a time. "Stop the
+  sound" and the volume are next to the buttons. Setup chooses a sound for
+  saved scores and one for the end of the game.
 - **A scoreboard has its sound on.** A browser plays nothing until the page
   is touched, so the board says "Tap the screen for sound" until someone taps
   or presses a key anywhere on it. The speaker button in the corner turns
@@ -66,21 +80,18 @@ frame, the seal and the font.
   full screen for web pages. On an iPad or iPhone, "Add to Home Screen" opens
   the scoreboard without the browser's bars.
 
-- [docs/behavior.md](docs/behavior.md) : what the app does, and what changes
-- [docs/legacy/](docs/legacy/) : how the old app looks
-- [material/](material/) : the images, sounds and font of the show's look
+## A look and sounds of your own
 
-## Run it
+The `material` folder holds a theme and sounds, and
+[material/README.md](material/README.md) lists the files. The app reads the
+folder while it runs, so a new sound file is a new button after a reload.
 
-```sh
-docker compose up --build
-```
-
-The app is then at <http://localhost:3000> . Its data is in a Docker volume.
-
-To reach it from another device, set `ORIGIN` to the address that device
-uses, for example `ORIGIN=http://192.168.1.50:3000 docker compose up` . The
-app refuses every form when the address in the browser differs from `ORIGIN` .
+- With no `material/sounds` the host has no soundboard, and the scoreboard
+  has no speaker button.
+- With no `material/theme` the scoreboard is plain: a dark wall, painted
+  frames and the system's font.
+- With Docker, mount a folder of your own over the image's:
+  `-v ./my-material:/app/material` .
 
 ## Who can do what
 
@@ -108,6 +119,7 @@ value stops the start with a message that names it.
 | `GAME_TTL_HOURS`  | Games are deleted this long after they are created    | Kept               |
 | `UPLOADS`         | Whether players can have pictures: `on` or `off`      | `on`               |
 | `DATA_DIR`        | The folder for the database and the uploaded pictures | `data`             |
+| `MATERIAL_DIR`    | The folder with the theme and the sounds              | `material`         |
 | `PORT`            | The port the server listens on                        | `3000`             |
 | `BODY_SIZE_LIMIT` | The largest form, which bounds a picture upload       | `20M` in the image |
 | `TZ`              | The time zone of the dates on the host's pages        | UTC                |
@@ -115,6 +127,10 @@ value stops the start with a message that names it.
 Behind a reverse proxy, also set `ADDRESS_HEADER=X-Forwarded-For` and
 `XFF_DEPTH=1` , so that the limit on wrong passwords counts per visitor and
 not for the proxy.
+
+The database is `db/tm-tools.db` in the data folder. A new version of the app
+upgrades it at the first start, and copies the file first, to
+`tm-tools.before-v6.db` for example. Copy the data folder to back it up.
 
 ## Develop
 
@@ -131,6 +147,11 @@ pnpm format                    # fix formatting and lint findings
 On a machine with Docker and no Node, `scripts/check-in-docker.sh` runs the
 same checks and lints the `Dockerfile` .
 
+The browser tests start the built app with `tests/material` , which has two
+generated tones and no theme. They pass without the `material` folder. One
+more test compares the show's look with a stored screenshot, and it is
+skipped when `material/theme` is missing.
+
 The stack is SvelteKit with Svelte 5 and TypeScript, SQLite through Node's
 built-in module, Biome, Vitest and Playwright.
 
@@ -144,3 +165,10 @@ built-in module, Biome, Vitest and Playwright.
 - `docs/design/mockup.html` : the design the host's screens follow
 - `src/routes/` : the pages
 - `tests/` : the browser tests, which run in Chromium and WebKit
+- [docs/behavior.md](docs/behavior.md) : what the app before the rebuild did,
+  and what this one does with each behavior
+- [docs/legacy/](docs/legacy/) : how the app before the rebuild looked
+
+## License
+
+[MIT](LICENSE)
