@@ -1,0 +1,20 @@
+# A blueprint for https://render.com : a demo server on the free plan.
+# Anyone can create a game there, so games expire and pictures are off.
+# The free plan has no disk. Everything is lost when the service restarts
+# or sleeps. For games you want to keep, add a disk mounted at /data on a
+# paid plan and remove GAME_TTL_HOURS .
+services:
+  - type: web
+    name: taskmaster-tools
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GAME_TTL_HOURS
+        value: "24"
+      - key: UPLOADS
+        value: "off"
+      # Render's proxy puts the visitor's address here, so the limit on
+      # wrong passwords counts per visitor.
+      - key: ADDRESS_HEADER
+        value: cf-connecting-ip

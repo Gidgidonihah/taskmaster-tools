@@ -7,6 +7,10 @@ or tablet, and the audience watches the scoreboard on a TV.
 
 ![The host's Score screen on a tablet](docs/screenshots/host.png)
 
+**[Try the demo](https://taskmaster-tools.onrender.com)** . It runs on a free
+host that sleeps when nobody visits, so the first page can take a minute.
+Games there are deleted after 24 hours, and players have no pictures.
+
 It runs as one container with one data folder. It has no accounts: a game has
 a 4-letter code and a password.
 
@@ -21,6 +25,15 @@ The app is then at <http://localhost:3000> . Its data is in a Docker volume.
 To reach it from another device, set `ORIGIN` to the address that device
 uses, for example `ORIGIN=http://192.168.1.50:3000 docker compose up` . The
 app refuses every form when the address in the browser differs from `ORIGIN` .
+
+### On a free host
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Gidgidonihah/taskmaster-tools)
+
+The button starts a copy of the demo on [Render](https://render.com)'s free
+plan from [render.yaml](render.yaml) . That plan has no disk, so games are lost
+when the service sleeps. For games you keep, run it with Docker, or add a
+disk at `/data` on a paid plan.
 
 ## Hosting a game
 
