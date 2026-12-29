@@ -12,12 +12,23 @@ export interface Game {
   endedAt: string | null;
   /** The scoreboard shows no totals and no order. An ended game shows them anyway. */
   hidden: boolean;
+  /** 0 to 100. */
+  volume: number;
+  /** The file played when scores are saved, and when the game ends. */
+  scoreSound: string | null;
+  winnerSound: string | null;
+  /** When the stopwatch was started, in milliseconds since 1970. Null while it stands still. */
+  stopwatchStartedAt: number | null;
+  /** What the stopwatch had counted before that. */
+  stopwatchMs: number;
   players: number;
 }
 
 const SELECT = `
   SELECT g.id, g.code, g.name, g.password_hash IS NOT NULL AS hasPassword,
          g.created_at AS createdAt, g.ended_at AS endedAt, g.scores_hidden AS hidden,
+         g.volume, g.score_sound AS scoreSound, g.winner_sound AS winnerSound,
+         g.stopwatch_started_at AS stopwatchStartedAt, g.stopwatch_ms AS stopwatchMs,
          (SELECT count(*) FROM players p WHERE p.game_id = g.id) AS players
   FROM games g`;
 
@@ -86,6 +97,46 @@ export function reopenGame(db: DatabaseSync, gameId: number) {
 
 export function setHidden(db: DatabaseSync, gameId: number, hidden: boolean) {
   db.prepare("UPDATE games SET scores_hidden = ? WHERE id = ?").run(hidden ? 1 : 0, gameId);
+}
+
+export function setVolume(db: DatabaseSync, gameId: number, volume: number) {
+  db.prepare("UPDATE games SET volume = ? WHERE id = ?").run(volume, gameId);
+}
+
+export function setSounds(
+  db: DatabaseSync,
+  gameId: number,
+  scoreSound: string | null,
+  winnerSound: string | null,
+) {
+  db.prepare("UPDATE games SET score_sound = ?, winner_sound = ? WHERE id = ?").run(
+    scoreSound,
+    winnerSound,
+    gameId,
+  );
+}
+
+/** Starting a running stopwatch and stopping a still one change nothing. */
+export function stopwatch(
+  db: DatabaseSync,
+  gameId: number,
+  action: "start" | "stop" | "reset",
+  now = Date.now(),
+) {
+  if (action === "start") {
+    db.prepare(
+      "UPDATE games SET stopwatch_started_at = ? WHERE id = ? AND stopwatch_started_at IS NULL",
+    ).run(now, gameId);
+  } else if (action === "stop") {
+    db.prepare(
+      `UPDATE games SET stopwatch_ms = stopwatch_ms + ? - stopwatch_started_at,
+       stopwatch_started_at = NULL WHERE id = ? AND stopwatch_started_at IS NOT NULL`,
+    ).run(now, gameId);
+  } else {
+    db.prepare("UPDATE games SET stopwatch_ms = 0, stopwatch_started_at = NULL WHERE id = ?").run(
+      gameId,
+    );
+  }
 }
 
 /** Deletes a game with its players, tasks, scores and picture files. */

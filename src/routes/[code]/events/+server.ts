@@ -34,6 +34,7 @@ export const GET: RequestHandler = ({ params }) => {
       const beat = setInterval(() => write(": beat\n\n"), BEAT_MS);
       const unwatch = watch(code, {
         send,
+        tell: (event, data) => write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`),
         close: () => {
           stop();
           controller.close();

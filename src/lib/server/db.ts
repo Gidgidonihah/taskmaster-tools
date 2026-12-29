@@ -25,6 +25,7 @@ const migrations: ((db: DatabaseSync) => void)[] = [
   createSessions,
   planTasks,
   hideScores,
+  soundsAndStopwatch,
 ];
 
 /** Opens the database, creating or upgrading it as needed. */
@@ -207,4 +208,17 @@ function planTasks(db: DatabaseSync) {
 /** Version 4. A host can keep the totals off the scoreboard until a reveal. */
 function hideScores(db: DatabaseSync) {
   db.exec("ALTER TABLE games ADD COLUMN scores_hidden INTEGER NOT NULL DEFAULT 0");
+}
+
+/** Version 5. The sounds a game plays by itself, their volume, and the stopwatch. */
+function soundsAndStopwatch(db: DatabaseSync) {
+  db.exec(`
+    ALTER TABLE games ADD COLUMN volume INTEGER NOT NULL DEFAULT 100;
+    ALTER TABLE games ADD COLUMN score_sound TEXT;
+    ALTER TABLE games ADD COLUMN winner_sound TEXT;
+    -- When the stopwatch was started, in milliseconds since 1970. Null while it stands still.
+    ALTER TABLE games ADD COLUMN stopwatch_started_at INTEGER;
+    -- What it had counted before that.
+    ALTER TABLE games ADD COLUMN stopwatch_ms INTEGER NOT NULL DEFAULT 0;
+  `);
 }

@@ -13,6 +13,7 @@ import {
   gamePasswordMatches,
   reopenGame,
   sessionGames,
+  stopwatch,
 } from "./games.ts";
 import {
   deleteOldSessions,
@@ -152,4 +153,25 @@ test("deleting a game removes it from the sessions that could host it", () => {
   grantGame(db, session.id, game.id);
   deleteGame(db, game.id, dataDir);
   expect(sessionGames(db, session.id)).toEqual([]);
+});
+
+test("the stopwatch adds up the time it ran", () => {
+  const db = openDatabase(join(mkdtempSync(join(tmpdir(), "tm-watch-")), "test.db"));
+  const { id, code } = createGame(db, "Friday");
+  const read = () => {
+    const game = gameByCode(db, code);
+    return [game?.stopwatchStartedAt, game?.stopwatchMs];
+  };
+  stopwatch(db, id, "start", 1000);
+  // A second start does not move the first.
+  stopwatch(db, id, "start", 1500);
+  expect(read()).toEqual([1000, 0]);
+  stopwatch(db, id, "stop", 3000);
+  stopwatch(db, id, "stop", 9000);
+  expect(read()).toEqual([null, 2000]);
+  stopwatch(db, id, "start", 10_000);
+  stopwatch(db, id, "stop", 10_500);
+  expect(read()).toEqual([null, 2500]);
+  stopwatch(db, id, "reset");
+  expect(read()).toEqual([null, 0]);
 });

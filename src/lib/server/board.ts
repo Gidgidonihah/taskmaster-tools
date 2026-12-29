@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Game } from "./games.ts";
 import { players, tasks } from "./play.ts";
+import { soundFiles } from "./sounds.ts";
 
 /** Everything the scoreboard shows. The server decides what a hidden game gives away. */
 export interface Board {
@@ -8,6 +9,13 @@ export interface Board {
   code: string;
   ended: boolean;
   hidden: boolean;
+  /** Whether there is any sound to play. */
+  sounds: boolean;
+  /** 0 to 100. */
+  volume: number;
+  /** The server's clock, which the stopwatch is read against. */
+  now: number;
+  stopwatch: { startedAt: number | null; ms: number };
   /** Lowest total first, as the scoreboard places them. In the order they joined while hidden. */
   players: {
     id: number;
@@ -32,6 +40,10 @@ export function board(db: DatabaseSync, game: Game): Board {
     code: game.code,
     ended,
     hidden,
+    sounds: soundFiles().length > 0,
+    volume: game.volume,
+    now: Date.now(),
+    stopwatch: { startedAt: game.stopwatchStartedAt, ms: game.stopwatchMs },
     players: (hidden ? people : people.toSorted((a, b) => a.total - b.total)).map(
       ({ id, name, picture, total }) => ({
         id,

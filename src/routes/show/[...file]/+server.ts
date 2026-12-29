@@ -3,9 +3,10 @@ import { extname, resolve, sep } from "node:path";
 import { error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 
-// The show's look: a background, a frame, a seal and a font. The folder may be
-// missing or empty, and the scoreboard is then plain.
-const FOLDER = resolve("material/theme");
+// The address is not /material, because the build would then pack the files into the app.
+// The show's material: the theme (a background, a frame, a seal and a font) and
+// the sounds. The folder may be missing or empty. The scoreboard is then plain and silent.
+const FOLDER = resolve("material");
 
 const TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -14,6 +15,10 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
   ".woff": "font/woff",
   ".webmanifest": "application/manifest+json",
+  ".mp3": "audio/mpeg",
+  ".m4a": "audio/mp4",
+  ".ogg": "audio/ogg",
+  ".wav": "audio/wav",
 };
 
 export const GET: RequestHandler = async ({ params }) => {
@@ -21,7 +26,7 @@ export const GET: RequestHandler = async ({ params }) => {
   const type = TYPES[extname(path).toLowerCase()];
   const inFolder = path.startsWith(FOLDER + sep);
   const file = type && inFolder && (await readFile(path).catch(() => null));
-  if (!file) error(404, "The theme has no such file.");
+  if (!file) error(404, "There is no such file.");
   return new Response(file, {
     headers: { "content-type": type, "cache-control": "public, max-age=86400" },
   });

@@ -5,6 +5,7 @@ import { ADMIN_PASSWORD, DATA_DIR, UPLOADS } from "$app/env/private";
 import { db } from "./app.ts";
 import { endGame, type Game, gameByCode, reopenGame } from "./games.ts";
 import { createLimiter } from "./limiter.ts";
+import { tell } from "./live.ts";
 import { savePicture } from "./pictures.ts";
 import type { Player } from "./play.ts";
 import {
@@ -80,6 +81,11 @@ export function done(code: string, did: string, page = ""): never {
   redirect(303, `/host/${code}${page}?did=${did}`);
 }
 
+/** Plays a file of the sounds folder on every scoreboard of the game. */
+export function playSound(code: string, file: string | null) {
+  if (file) tell(code, "sound", { file });
+}
+
 type GameEvent = RequestEvent<{ code: string }>;
 
 /** Ending and reopening, for each page that offers them. Both come back to that page. */
@@ -87,6 +93,7 @@ export const lifeActions = {
   end: (event: GameEvent) => {
     const game = hostedGame(event, event.params.code);
     endGame(db(), game.id);
+    if (!game.endedAt) playSound(game.code, game.winnerSound);
     redirect(303, `${event.url.pathname}?did=ended`);
   },
   reopen: (event: GameEvent) => {
