@@ -10,17 +10,23 @@ export interface Game {
   hasPassword: boolean;
   createdAt: string;
   endedAt: string | null;
+  /** The scoreboard shows no totals and no order. An ended game shows them anyway. */
+  hidden: boolean;
   players: number;
 }
 
 const SELECT = `
   SELECT g.id, g.code, g.name, g.password_hash IS NOT NULL AS hasPassword,
-         g.created_at AS createdAt, g.ended_at AS endedAt,
+         g.created_at AS createdAt, g.ended_at AS endedAt, g.scores_hidden AS hidden,
          (SELECT count(*) FROM players p WHERE p.game_id = g.id) AS players
   FROM games g`;
 
-type Row = Omit<Game, "hasPassword"> & { hasPassword: number };
-const toGame = (row: Row): Game => ({ ...row, hasPassword: row.hasPassword === 1 });
+type Row = Omit<Game, "hasPassword" | "hidden"> & { hasPassword: number; hidden: number };
+const toGame = (row: Row): Game => ({
+  ...row,
+  hasPassword: row.hasPassword === 1,
+  hidden: row.hidden === 1,
+});
 const toGames = (rows: unknown[]) => (rows as Row[]).map(toGame);
 
 export function createGame(db: DatabaseSync, name: string, password?: string): Game {
@@ -76,6 +82,10 @@ export function endGame(db: DatabaseSync, gameId: number) {
 
 export function reopenGame(db: DatabaseSync, gameId: number) {
   db.prepare("UPDATE games SET ended_at = NULL WHERE id = ?").run(gameId);
+}
+
+export function setHidden(db: DatabaseSync, gameId: number, hidden: boolean) {
+  db.prepare("UPDATE games SET scores_hidden = ? WHERE id = ?").run(hidden ? 1 : 0, gameId);
 }
 
 /** Deletes a game with its players, tasks, scores and picture files. */

@@ -8,5 +8,6 @@ export const load: LayoutServerLoad = (event) => {
     code: game.code,
     scoreboard: `${event.url.host}/${game.code}`,
     ended: game.endedAt && showDate(game.endedAt),
+    hidden: game.hidden,
   };
 };

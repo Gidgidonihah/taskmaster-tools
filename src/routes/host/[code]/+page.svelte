@@ -96,6 +96,18 @@
           {/each}
         </ol>
       {/if}
+      {#if !data.ended}
+        <form method="POST" action={data.hidden ? "?/show" : "?/hide"} class="reveal">
+          <p class="hint">
+            {data.hidden
+              ? "The scoreboard is hiding the totals and the order."
+              : "The scoreboard shows the totals."}
+          </p>
+          <button type="submit" class="quiet">
+            {data.hidden ? "Show scores on the scoreboard" : "Hide scores on the scoreboard"}
+          </button>
+        </form>
+      {/if}
     </section>
 
     <section aria-labelledby="scored-title">
@@ -145,6 +157,10 @@
   .total {
     font-size: var(--t-h2);
     font-variant-numeric: tabular-nums;
+  }
+
+  .reveal {
+    margin-top: var(--s3);
   }
 
   /* The name field is for a task that is not planned. */

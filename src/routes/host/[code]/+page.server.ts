@@ -2,6 +2,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import * as v from "valibot";
 import { fields, readScores, TaskName } from "#lib/forms.ts";
 import { db } from "#lib/server/app.ts";
+import { setHidden } from "#lib/server/games.ts";
 import { done, hostedGame, lifeActions, openGame, showPlayer } from "#lib/server/host.ts";
 import { deleteTask, players, saveScores, tasks } from "#lib/server/play.ts";
 import type { Actions, PageServerLoad } from "./$types";
@@ -56,6 +57,18 @@ export const actions: Actions = {
       return fail(400, { problems: { form: "That task is no longer planned." }, values: input });
     }
     done(game.code, "scored");
+  },
+
+  hide: (event) => {
+    const game = openGame(event, event.params.code);
+    setHidden(db(), game.id, true);
+    done(game.code, "hidden");
+  },
+
+  show: (event) => {
+    const game = openGame(event, event.params.code);
+    setHidden(db(), game.id, false);
+    done(game.code, "shown");
   },
 
   deleteTask: async (event) => {

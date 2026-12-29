@@ -18,6 +18,8 @@
     "player-removed": "The player is removed.",
     ended: "The game has ended.",
     reopened: "The game is open again.",
+    hidden: "The scoreboard now hides the scores.",
+    shown: "The scoreboard shows the scores again.",
   };
   const done = $derived(DONE[page.url.searchParams.get("did") ?? ""]);
   const base = $derived(`/host/${data.code}`);

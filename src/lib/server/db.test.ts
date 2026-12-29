@@ -92,7 +92,7 @@ test("a new database gets the tables and the latest version", () => {
   const path = tempPath();
   const db = openDatabase(path);
   expect(tables(db)).toEqual(["games", "players", "scores", "session_games", "sessions", "tasks"]);
-  expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 3 });
+  expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 4 });
   expect(db.prepare("PRAGMA foreign_keys").get()).toEqual({ foreign_keys: 1 });
   // A new database has nothing worth a copy.
   expect(readdirSync(join(path, ".."))).not.toContainEqual(expect.stringContaining("before"));
@@ -140,7 +140,7 @@ test("the old app's database is converted with every game, player, task and scor
 
 test("the database is copied before it is converted, and only then", () => {
   const path = legacyDatabase();
-  const copies = () => readdirSync(join(path, "..")).filter((name) => name.includes(".before-v3."));
+  const copies = () => readdirSync(join(path, "..")).filter((name) => name.includes(".before-v4."));
   openDatabase(path).close();
   expect(copies()).toHaveLength(1);
 

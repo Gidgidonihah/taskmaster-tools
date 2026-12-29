@@ -20,7 +20,12 @@ export function newCode(): string {
  * user_version. Add new entries at the end and never change an old one,
  * because existing databases have already run it.
  */
-const migrations: ((db: DatabaseSync) => void)[] = [createTables, createSessions, planTasks];
+const migrations: ((db: DatabaseSync) => void)[] = [
+  createTables,
+  createSessions,
+  planTasks,
+  hideScores,
+];
 
 /** Opens the database, creating or upgrading it as needed. */
 export function openDatabase(path: string): DatabaseSync {
@@ -197,4 +202,9 @@ function planTasks(db: DatabaseSync) {
     ALTER TABLE tasks ADD COLUMN scored_at TEXT;
     UPDATE tasks SET scored_at = created_at;
   `);
+}
+
+/** Version 4. A host can keep the totals off the scoreboard until a reveal. */
+function hideScores(db: DatabaseSync) {
+  db.exec("ALTER TABLE games ADD COLUMN scores_hidden INTEGER NOT NULL DEFAULT 0");
 }
