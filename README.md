@@ -3,9 +3,9 @@
 A scoreboard for Taskmaster-style party games. A host enters scores on a phone
 or tablet, and the audience watches the scoreboard on a TV.
 
-The app is being rebuilt on this branch. The host's screens are done: players
-with pictures, planned tasks, scores with corrections, and ending a game. The
-scoreboard itself comes next. The old code is on `master` .
+The app is being rebuilt on this branch. The host's screens and the scoreboard
+are done. Sounds, a stopwatch and full screen come next. The old code is on
+`master` .
 
 ## Hosting a game
 
@@ -22,6 +22,28 @@ keyboard alone.
 
 An ended game is kept and can be reopened. Until then nothing in it can
 change.
+
+## The scoreboard
+
+Everyone with the game's code can open it, at `/CODE` . The host's screens
+link to it and show it as a QR code.
+
+- Each player is a framed picture with their total on a wax seal, lowest on
+  the left. A player without a picture is shown by name.
+- A new total counts up, the players slide to their new places, and the
+  leader's frame grows. A browser set to reduce motion shows the change at
+  once.
+- The page never needs a reload. It follows the host live, and it connects
+  again by itself after the server restarts or a tablet wakes up.
+- **Hide scores**, on the Score screen, replaces every total with a question
+  mark and puts the players in the order they joined. **Show scores** brings
+  the totals back, for a reveal before the last task.
+- When the game ends, the winner covers the board, with every other player
+  and their total below. Players who tie for the most points share the win.
+  "View game details" lists each task's points.
+
+The look comes from the files in `material/theme` : the background photo, the
+frame, the seal and the font.
 
 - [docs/behavior.md](docs/behavior.md) : what the app does, and what changes
 - [docs/legacy/](docs/legacy/) : how the old app looks
@@ -95,6 +117,7 @@ built-in module, Biome, Vitest and Playwright.
 - `src/lib/server/db.ts` : the database and its migrations
 - `src/lib/server/games.ts` and `sessions.ts` : games, and who may host them
 - `src/lib/server/play.ts` and `pictures.ts` : players, tasks, scores and pictures
+- `src/lib/server/board.ts` and `live.ts` : what a scoreboard shows, and how it hears of a change
 - `src/lib/forms.ts` : the rules for everything a person types
 - `src/lib/*.svelte` : the parts the screens share
 - `docs/design/mockup.html` : the design the host's screens follow
