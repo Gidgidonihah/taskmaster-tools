@@ -66,3 +66,28 @@ export async function createGame(page: Page, name: string, password?: string): P
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   return new URL(page.url()).pathname.split("/").pop() as string;
 }
+
+/** From a new game's Score page: adds the players in Setup and comes back. */
+export async function addPlayers(host: Page, names: string[]) {
+  await host.getByRole("link", { name: "Add players in Setup." }).click();
+  await expect(host.getByRole("heading", { name: "Players" })).toBeVisible();
+  for (const name of names) {
+    await host.getByLabel("Name", { exact: true }).fill(name);
+    await host.getByRole("button", { name: "Add player" }).click();
+    await expect(host.getByRole("listitem").filter({ hasText: name })).toBeVisible();
+  }
+  await host.getByRole("link", { name: "Score", exact: true }).click();
+  await expect(host.getByRole("heading", { name: "Score a task" })).toBeVisible();
+}
+
+/** Scores a task that was not planned. */
+export async function score(host: Page, points: Record<string, number>) {
+  for (const [player, number] of Object.entries(points)) {
+    await host
+      .getByRole("group", { name: `Points for ${player}` })
+      .getByText(String(number), { exact: true })
+      .click();
+  }
+  await host.getByRole("button", { name: "Save scores" }).click();
+  await expect(host.getByRole("status")).toHaveText("The scores are saved.");
+}

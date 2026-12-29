@@ -1,32 +1,16 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { createGame, expect, scan, signInAsAdmin, test, unique } from "./fixtures.ts";
-
-/** From a new game's Score page: adds the players in Setup and comes back. */
-async function addPlayers(host: Page, names: string[]) {
-  await host.getByRole("link", { name: "Add players in Setup." }).click();
-  await expect(host.getByRole("heading", { name: "Players" })).toBeVisible();
-  for (const name of names) {
-    await host.getByLabel("Name", { exact: true }).fill(name);
-    await host.getByRole("button", { name: "Add player" }).click();
-    await expect(host.getByRole("listitem").filter({ hasText: name })).toBeVisible();
-  }
-  await host.getByRole("link", { name: "Score", exact: true }).click();
-  await expect(host.getByRole("heading", { name: "Score a task" })).toBeVisible();
-}
-
-/** Scores a task that was not planned. */
-async function score(host: Page, points: Record<string, number>) {
-  for (const [player, number] of Object.entries(points)) {
-    await host
-      .getByRole("group", { name: `Points for ${player}` })
-      .getByText(String(number), { exact: true })
-      .click();
-  }
-  await host.getByRole("button", { name: "Save scores" }).click();
-  await expect(host.getByRole("status")).toHaveText("The scores are saved.");
-}
+import {
+  addPlayers,
+  createGame,
+  expect,
+  scan,
+  score,
+  signInAsAdmin,
+  test,
+  unique,
+} from "./fixtures.ts";
 
 /** Waits for every animation that ends. A page that is fading in fails the contrast check. */
 async function settled(board: Page) {
@@ -47,7 +31,7 @@ test("the scoreboard follows the host, from the first player to the winner", asy
   const board = await context.newPage();
   await board.setViewportSize({ width: 1920, height: 1080 });
   // The stored screenshots leave the background photo out. With it each one is several megabytes.
-  await board.route("**/theme/background.jpg", (route) => route.fulfill({ status: 404 }));
+  await board.route("**/show/theme/background.jpg", (route) => route.fulfill({ status: 404 }));
   await board.goto(`/${code}`);
   const players = board.locator(".player");
   await expect(board.getByText("There are no players yet.")).toBeAttached();
@@ -168,12 +152,12 @@ test("with reduced motion a total changes at once", async ({ page: host, context
   await expect(board.locator(".player").last()).toHaveText(/Cami\s*501/, { timeout: 1000 });
 });
 
-test("the theme's files are served, and nothing outside their folder", async ({ request }) => {
-  const photo = await request.get("/theme/background.jpg");
+test("the material's files are served, and nothing outside their folder", async ({ request }) => {
+  const photo = await request.get("/show/theme/background.jpg");
   expect(photo.headers()["content-type"]).toBe("image/jpeg");
-  expect((await request.get("/theme/missing.png")).status()).toBe(404);
-  expect((await request.get("/theme/%2e%2e/%2e%2e/package.json")).status()).toBe(404);
-  expect((await request.get("/theme/fonts/veteran_typewriter.css")).status()).toBe(404);
+  expect((await request.get("/show/theme/missing.png")).status()).toBe(404);
+  expect((await request.get("/show/%2e%2e/package.json")).status()).toBe(404);
+  expect((await request.get("/show/theme/fonts/veteran_typewriter.css")).status()).toBe(404);
 });
 
 test("an open scoreboard catches up after the server restarts", async ({ browser }, testInfo) => {
