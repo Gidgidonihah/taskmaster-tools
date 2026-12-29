@@ -4,7 +4,7 @@ A scoreboard for Taskmaster-style party games. A host enters scores on a phone
 or tablet, and the audience watches the scoreboard on a TV.
 
 The app is being rebuilt on this branch. The host's screens and the scoreboard
-are done. Sounds, a stopwatch and full screen come next. The old code is on
+are done, with sounds, a stopwatch and full screen. The old code is on
 `master` .
 
 ## Hosting a game
@@ -44,6 +44,22 @@ link to it and show it as a QR code.
 
 The look comes from the files in `material/theme` : the background photo, the
 frame, the seal and the font.
+
+## Sounds, stopwatch and full screen
+
+- **Sounds:** every audio file in `material/sounds` (`.mp3` , `.m4a` , `.ogg`
+  or `.wav`) is a button on the Score screen. A tap plays it on the
+  scoreboard, one sound at a time. "Stop the sound" and the volume are next
+  to the buttons. Setup chooses a sound for saved scores and one for the end
+  of the game.
+- **A scoreboard is silent until someone taps its sound button**, in the
+  corner. Browsers allow no sound before a tap.
+- **Stopwatch:** Start, Stop and Reset are on the Score screen. The
+  scoreboard shows the time in large digits while it runs, and until it is
+  reset. The server keeps the start, so every screen shows the same time.
+- **Full screen:** the button in the scoreboard's corner. An iPhone has no
+  full screen for web pages. On an iPad or iPhone, "Add to Home Screen" opens
+  the scoreboard without the browser's bars.
 
 - [docs/behavior.md](docs/behavior.md) : what the app does, and what changes
 - [docs/legacy/](docs/legacy/) : how the old app looks
