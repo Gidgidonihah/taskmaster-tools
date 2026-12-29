@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taskmaster Tools: host your own Taskmaster night</title>
+    <meta
+      name="description"
+      content="A live scoreboard for the TV and a scoring screen for your phone. Free, open source, and yours to host."
+    />
+    <meta property="og:title" content="Taskmaster Tools" />
+    <meta property="og:description" content="Host your own Taskmaster night." />
+    <meta
+      property="og:image"
+      content="https://gidgidonihah.github.io/taskmaster-tools/screenshots/scoreboard.jpg"
+    />
+    <link rel="stylesheet" href="site/site.css" />
+  </head>
+  <body>
+    <main>
+      <article class="sheet">
+        <p class="kicker">Your task</p>
+        <h1>Host a Taskmaster night.</h1>
+        <p>
+          Put a scoreboard on the TV. Score each task from your phone. Most points wins.
+        </p>
+        <p>Your time starts now.</p>
+        <div class="sign">
+          <a class="button" href="https://taskmaster-tools.onrender.com">Try the demo</a>
+          <a class="button second" href="#get">Host your own</a>
+          <p class="seal" aria-hidden="true">TM</p>
+        </div>
+        <p class="wake"></p>
+      </article>
+
+      <ul class="board" aria-label="A scoreboard with seven players"></ul>
+
+      <article class="sheet">
+        <p class="kicker">How a night goes</p>
+        <h2>Four steps, in this order.</h2>
+        <ol class="typed">
+          <li>Add the players, with a photo each, and enter the tasks you plan to play.</li>
+          <li>Open the scoreboard on the TV with the game's 4-letter code or its QR code.</li>
+          <li>Tap each player's points on your phone. The totals count up on the TV.</li>
+          <li>End the game. The winner covers the board.</li>
+        </ol>
+        <figure class="pinned">
+          <img class="shot" src="screenshots/host.png" width="1024" height="1000" alt="The host's Score screen on a tablet" />
+        </figure>
+      </article>
+
+      <article class="sheet wide">
+        <p class="kicker">In the envelope</p>
+        <h2>What you get</h2>
+        <ul class="features">
+          <li>
+            <h3>A live scoreboard</h3>
+            <p>Framed photos, wax seals, and players who slide to their new places.</p>
+          </li>
+          <li>
+            <h3>Scoring from a phone</h3>
+            <p>Big buttons for the points, a field for bonus points, and every task can be fixed later.</p>
+          </li>
+          <li>
+            <h3>A soundboard</h3>
+            <p>The theme, the sting and your own sounds, played on the TV from your phone.</p>
+          </li>
+          <li>
+            <h3>Stopwatch and countdown</h3>
+            <p>The clock fills the TV, and a sound marks the end.</p>
+          </li>
+          <li>
+            <h3>Hide and reveal</h3>
+            <p>Hide the totals before the last task, and reveal them when you are ready.</p>
+          </li>
+          <li>
+            <h3>A winner screen</h3>
+            <p>The winner's portrait takes the board, with everyone else's totals below.</p>
+          </li>
+        </ul>
+      </article>
+
+      <article class="sheet wide" id="get">
+        <p class="kicker">Choose one</p>
+        <h2>Three ways to get it</h2>
+        <div class="ways">
+          <div>
+            <h3>On a free host</h3>
+            <p>One button starts your own copy on Render. It needs a free account and no server.</p>
+            <p><a class="button" href="https://render.com/deploy?repo=https://github.com/Gidgidonihah/taskmaster-tools">Deploy to Render</a></p>
+            <p><small>The free plan forgets its games when it sleeps. That is fine for one night.</small></p>
+          </div>
+          <div>
+            <h3>On your own computer</h3>
+            <p>It is one Docker container with one data folder.</p>
+            <pre>git clone https://github.com/Gidgidonihah/taskmaster-tools
+cd taskmaster-tools
+docker compose up --build</pre>
+            <p><small>Your games and photos are kept.</small></p>
+          </div>
+          <div>
+            <h3>Have an AI set it up</h3>
+            <p>Paste this into Claude Code or another coding assistant.</p>
+            <pre>Set up Taskmaster Tools from https://github.com/Gidgidonihah/taskmaster-tools on this computer. Read its README, run it with Docker, set ORIGIN to this computer's address on my home network, and give me the links to open on my phone and on my TV.</pre>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      <p>
+        A fan project. It is not affiliated with or endorsed by Taskmaster or its makers. The
+        background, the frame, the seal and the sounds come from the show and belong to its owners.
+      </p>
+      <p>
+        <a href="https://github.com/Gidgidonihah/taskmaster-tools">The source is on GitHub</a>, under
+        the MIT license.
+      </p>
+      <details id="credits">
+        <summary>Photo credits</summary>
+        <p>The players' photos are from Wikimedia Commons, cropped.</p>
+        <ul>
+          <li>Leslie: <a href="https://commons.wikimedia.org/wiki/File:Amy_Poehler_(53671989427)_cropped.jpg">Amy Poehler</a> by Gage Skidmore, CC BY-SA 2.0</li>
+          <li>Ron: <a href="https://commons.wikimedia.org/wiki/File:Nick_Offerman_2022_National_Book_Festival_(52342575962)_(cropped).jpg">Nick Offerman</a> by Library of Congress Life, CC0</li>
+          <li>April: <a href="https://commons.wikimedia.org/wiki/File:Aubrey_Plaza_at_the_2026_Tribeca_Festival_-42_(cropped).jpg">Aubrey Plaza</a> by Bryan Berlin, CC BY-SA 4.0</li>
+          <li>Andy: <a href="https://commons.wikimedia.org/wiki/File:Chris_Pratt_Jurassic_World_Fallen_Kingdom_Japan_Premiere_Red_Carpet_(3x4_cropped).jpg">Chris Pratt</a> by Dick Thomas Johnson, CC BY 2.0</li>
+          <li>Tom: <a href="https://commons.wikimedia.org/wiki/File:Aziz_Ansari_at_TIFF_2025_02.jpg">Aziz Ansari</a> by Gabriel Hutchinson, CC BY-SA 4.0</li>
+          <li>Ann: <a href="https://commons.wikimedia.org/wiki/File:Rashida_Jones_2017_(cropped).jpg">Rashida Jones</a> by Stephanie Moreno, Grady College, UGA, CC BY-SA 2.0</li>
+          <li>Donna: <a href="https://commons.wikimedia.org/wiki/File:Retta-byPhilipRomano.jpg">Retta</a> by PhilipRomanoPhoto, CC BY-SA 4.0</li>
+        </ul>
+      </details>
+    </footer>
+    <script src="site/site.js"></script>
+  </body>
+</html>

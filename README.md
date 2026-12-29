@@ -7,6 +7,8 @@ or tablet, and the audience watches the scoreboard on a TV.
 
 ![The host's Score screen on a tablet](docs/screenshots/host.png)
 
+**[The website](https://gidgidonihah.github.io/taskmaster-tools)** shows what it does.
+
 **[Try the demo](https://taskmaster-tools.onrender.com)** . It runs on a free
 host that sleeps when nobody visits, so the first page can take a minute.
 Games there are deleted after 24 hours.
