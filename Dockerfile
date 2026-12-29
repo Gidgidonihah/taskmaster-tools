@@ -20,6 +20,8 @@ WORKDIR /app
 COPY --from=packages /app/node_modules node_modules
 COPY --from=build /app/build build
 COPY --from=build /app/package.json .
+# The show's look. The scoreboard is plain without it.
+COPY --from=build /app/material/theme material/theme
 RUN mkdir /data && chown node:node /data
 # The node user, by number, so that an orchestrator can check it is not root.
 USER 1000:1000
