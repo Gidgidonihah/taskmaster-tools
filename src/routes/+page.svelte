@@ -6,10 +6,10 @@
 </script>
 
 <svelte:head>
-  <title>TM-Tools</title>
+  <title>Taskmaster Tools</title>
 </svelte:head>
 
-<h1>TM-Tools</h1>
+<h1>Taskmaster Tools</h1>
 <p>A scoreboard for Taskmaster-style party games.</p>
 
 <form method="GET" action="/">

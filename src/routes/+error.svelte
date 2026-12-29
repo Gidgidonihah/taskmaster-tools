@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-  <title>{page.error?.message ?? "Something went wrong"} · TM-Tools</title>
+  <title>{page.error?.message ?? "Something went wrong"} · Taskmaster Tools</title>
 </svelte:head>
 
 <h1>{page.error?.message ?? "Something went wrong"}</h1>

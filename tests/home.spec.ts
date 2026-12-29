@@ -2,7 +2,7 @@ import { createGame, expect, scan, signInAsAdmin, test, unique } from "./fixture
 
 test("the home page loads and passes the accessibility scan", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("TM-Tools");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Taskmaster Tools");
   await scan(page);
 });
 

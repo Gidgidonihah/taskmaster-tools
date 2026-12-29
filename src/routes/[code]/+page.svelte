@@ -203,7 +203,7 @@
 </script>
 
 <svelte:head>
-  <title>{data.board.name} · TM-Tools</title>
+  <title>{data.board.name} · Taskmaster Tools</title>
   <!-- Added to an iPad's home screen, the scoreboard opens without the browser's bars. -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />

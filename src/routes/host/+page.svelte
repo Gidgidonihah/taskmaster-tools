@@ -10,7 +10,7 @@
 </script>
 
 <svelte:head>
-  <title>Host a game · TM-Tools</title>
+  <title>Host a game · Taskmaster Tools</title>
 </svelte:head>
 
 <div class="narrow">

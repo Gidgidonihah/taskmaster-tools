@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-  <title>Edit {data.player.name} · {data.name} · TM-Tools</title>
+  <title>Edit {data.player.name} · {data.name} · Taskmaster Tools</title>
 </svelte:head>
 
 <form method="POST" enctype="multipart/form-data" class="card narrow">

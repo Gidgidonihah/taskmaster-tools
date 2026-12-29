@@ -1,5 +1,5 @@
 services:
-  tm-tools:
+  taskmaster-tools:
     build: .
     restart: unless-stopped
     ports:

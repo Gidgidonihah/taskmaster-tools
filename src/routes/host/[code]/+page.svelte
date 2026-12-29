@@ -17,7 +17,7 @@
 </script>
 
 <svelte:head>
-  <title>Score · {data.name} · TM-Tools</title>
+  <title>Score · {data.name} · Taskmaster Tools</title>
 </svelte:head>
 
 <div class="panes">

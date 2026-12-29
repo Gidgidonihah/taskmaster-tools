@@ -168,7 +168,7 @@ test("a failed migration leaves the database as it was", () => {
 test("a database from a newer version is refused", () => {
   const path = tempPath();
   openDatabase(path).exec("PRAGMA user_version = 99");
-  expect(() => openDatabase(path)).toThrow(/newer TM-Tools/);
+  expect(() => openDatabase(path)).toThrow(/newer Taskmaster Tools/);
 });
 
 test("deleting a game deletes its players, tasks and scores", () => {

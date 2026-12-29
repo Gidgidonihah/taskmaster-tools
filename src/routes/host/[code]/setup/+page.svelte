@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-  <title>Setup · {data.name} · TM-Tools</title>
+  <title>Setup · {data.name} · Taskmaster Tools</title>
 </svelte:head>
 
 <div class="panes">

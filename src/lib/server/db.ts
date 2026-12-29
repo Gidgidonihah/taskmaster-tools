@@ -39,7 +39,7 @@ export function openDatabase(path: string): DatabaseSync {
   const version = userVersion(db);
   if (version > migrations.length) {
     throw new Error(
-      `${path} is at version ${version}, and this build of TM-Tools knows up to ${migrations.length}. Use a newer TM-Tools.`,
+      `${path} is at version ${version}, and this build of Taskmaster Tools knows up to ${migrations.length}. Use a newer Taskmaster Tools.`,
     );
   }
   if (version < migrations.length) {

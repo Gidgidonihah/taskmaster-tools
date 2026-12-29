@@ -9,7 +9,7 @@
 </script>
 
 <svelte:head>
-  <title>{data.task.title} · {data.name} · TM-Tools</title>
+  <title>{data.task.title} · {data.name} · Taskmaster Tools</title>
 </svelte:head>
 
 <form method="POST" class="narrow">

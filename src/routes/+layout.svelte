@@ -12,7 +12,7 @@
   {@render children()}
 {:else}
   <header class="topbar">
-    <a href="/" class="brand">TM-Tools</a>
+    <a href="/" class="brand">Taskmaster Tools</a>
   </header>
 
   <main>
