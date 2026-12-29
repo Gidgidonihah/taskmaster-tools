@@ -21,6 +21,11 @@ export interface Game {
   stopwatchStartedAt: number | null;
   /** What the stopwatch had counted before that. */
   stopwatchMs: number;
+  /** The time last counted down from, and the sound for its end. */
+  countdownMs: number;
+  countdownSound: string | null;
+  /** Whether the stopwatch is counting down from that time now. */
+  countingDown: boolean;
   players: number;
 }
 
@@ -29,14 +34,21 @@ const SELECT = `
          g.created_at AS createdAt, g.ended_at AS endedAt, g.scores_hidden AS hidden,
          g.volume, g.score_sound AS scoreSound, g.winner_sound AS winnerSound,
          g.stopwatch_started_at AS stopwatchStartedAt, g.stopwatch_ms AS stopwatchMs,
+         g.countdown_ms AS countdownMs, g.countdown_sound AS countdownSound,
+         g.counting_down AS countingDown,
          (SELECT count(*) FROM players p WHERE p.game_id = g.id) AS players
   FROM games g`;
 
-type Row = Omit<Game, "hasPassword" | "hidden"> & { hasPassword: number; hidden: number };
+type Row = Omit<Game, "hasPassword" | "hidden" | "countingDown"> & {
+  hasPassword: number;
+  hidden: number;
+  countingDown: number;
+};
 const toGame = (row: Row): Game => ({
   ...row,
   hasPassword: row.hasPassword === 1,
   hidden: row.hidden === 1,
+  countingDown: row.countingDown === 1,
 });
 const toGames = (rows: unknown[]) => (rows as Row[]).map(toGame);
 
@@ -133,10 +145,24 @@ export function stopwatch(
        stopwatch_started_at = NULL WHERE id = ? AND stopwatch_started_at IS NOT NULL`,
     ).run(now, gameId);
   } else {
-    db.prepare("UPDATE games SET stopwatch_ms = 0, stopwatch_started_at = NULL WHERE id = ?").run(
-      gameId,
-    );
+    db.prepare(
+      "UPDATE games SET stopwatch_ms = 0, stopwatch_started_at = NULL, counting_down = 0 WHERE id = ?",
+    ).run(gameId);
   }
+}
+
+/** Starts the stopwatch from zero as a countdown. The sound plays when it reaches the end. */
+export function startCountdown(
+  db: DatabaseSync,
+  gameId: number,
+  ms: number,
+  sound: string | null,
+  now = Date.now(),
+) {
+  db.prepare(
+    `UPDATE games SET stopwatch_ms = 0, stopwatch_started_at = ?, counting_down = 1,
+     countdown_ms = ?, countdown_sound = ? WHERE id = ?`,
+  ).run(now, ms, sound, gameId);
 }
 
 /** Deletes a game with its players, tasks, scores and picture files. */

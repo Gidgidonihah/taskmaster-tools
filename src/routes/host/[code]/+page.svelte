@@ -128,6 +128,48 @@
         <button type="submit" name="act" value="reset" class="quiet">Reset</button>
       </form>
       <p class="hint">The scoreboard shows it while it runs, and until it is reset.</p>
+      <form method="POST" action="?/countdown" {@attach stay} class="card countdown">
+        <h3>Count down</h3>
+        {#if problems.countdown}<p class="problem" role="alert">{problems.countdown}</p>{/if}
+        <div class="amounts">
+          <div class="field">
+            <label for="minutes">Minutes</label>
+            <input
+              id="minutes"
+              name="minutes"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="100"
+              defaultValue={Math.floor(data.countdownMs / 60_000)}
+            />
+          </div>
+          <div class="field">
+            <label for="seconds">Seconds</label>
+            <input
+              id="seconds"
+              name="seconds"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="59"
+              defaultValue={Math.floor(data.countdownMs / 1000) % 60}
+            />
+          </div>
+        </div>
+        {#if data.sounds.length > 0}
+          <div class="field">
+            <label for="finish">Sound at the end</label>
+            <select id="finish" name="sound" value={data.countdownSound ?? ""}>
+              <option value="">No sound</option>
+              {#each data.sounds as sound (sound.file)}
+                <option value={sound.file}>{sound.label}</option>
+              {/each}
+            </select>
+          </div>
+        {/if}
+        <button type="submit" class="quiet">Start countdown</button>
+      </form>
     </section>
 
     {#if data.sounds.length > 0}
@@ -212,6 +254,15 @@
     margin: 0;
     font-size: var(--t-h1);
     font-variant-numeric: tabular-nums;
+  }
+
+  .amounts {
+    display: flex;
+    gap: var(--s3);
+  }
+
+  .amounts .field {
+    flex: 1;
   }
 
   .volume {

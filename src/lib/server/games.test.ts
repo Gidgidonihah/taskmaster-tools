@@ -13,6 +13,7 @@ import {
   gamePasswordMatches,
   reopenGame,
   sessionGames,
+  startCountdown,
   stopwatch,
 } from "./games.ts";
 import {
@@ -174,4 +175,16 @@ test("the stopwatch adds up the time it ran", () => {
   expect(read()).toEqual([null, 2500]);
   stopwatch(db, id, "reset");
   expect(read()).toEqual([null, 0]);
+
+  // A countdown starts from zero, and a reset makes it a stopwatch again.
+  stopwatch(db, id, "start", 20_000);
+  startCountdown(db, id, 90_000, "horn.mp3", 30_000);
+  expect(read()).toEqual([30_000, 0]);
+  expect(gameByCode(db, code)).toMatchObject({ countingDown: true, countdownMs: 90_000 });
+  stopwatch(db, id, "reset");
+  expect(gameByCode(db, code)).toMatchObject({
+    countingDown: false,
+    countdownMs: 90_000,
+    countdownSound: "horn.mp3",
+  });
 });

@@ -25,9 +25,12 @@
       : standings.map((player) => `${player.name} ${player.total}`).join(", "),
   );
 
-  // Sound. A browser plays none until the page is touched, so it starts with a
-  // tap on the sound button. One sound plays at a time.
+  // Sound is on unless someone turns it off here. A browser plays none until
+  // the page is touched, so the first tap or key anywhere starts it. One sound
+  // plays at a time.
   let audio = $state<AudioContext>();
+  // Whether the browser lets the sound out yet.
+  let allowed = $state(false);
   let gain: GainNode | undefined;
   let sounding: AudioBufferSourceNode | undefined;
   // The file that is playing, which the tests read.
@@ -40,21 +43,49 @@
     playing = "";
   }
 
-  function toggleSound() {
-    if (audio) {
-      quiet();
-      audio.close();
-      audio = undefined;
-    } else {
-      audio = new AudioContext();
-      gain = audio.createGain();
-      gain.connect(audio.destination);
-    }
+  function soundOn() {
+    const context = new AudioContext();
+    gain = context.createGain();
+    gain.connect(context.destination);
+    context.onstatechange = () => {
+      if (audio === context) allowed = context.state === "running";
+    };
+    allowed = context.state === "running";
+    audio = context;
   }
+
+  function soundOff() {
+    quiet();
+    audio?.close();
+    audio = undefined;
+    allowed = false;
+  }
+
+  function toggleSound() {
+    if (!audio) soundOn();
+    else if (allowed) soundOff();
+    else audio.resume();
+  }
+
+  $effect(() => {
+    if (!data.board.sounds) return;
+    soundOn();
+    // The buttons in the corner decide for themselves.
+    const touched = (event: Event) => {
+      if (!(event.target as Element).closest?.(".controls")) audio?.resume();
+    };
+    document.addEventListener("pointerdown", touched);
+    document.addEventListener("keydown", touched);
+    return () => {
+      document.removeEventListener("pointerdown", touched);
+      document.removeEventListener("keydown", touched);
+      soundOff();
+    };
+  });
 
   async function play(file: string) {
     const context = audio;
-    if (!context || !gain) return;
+    if (!context || !gain || context.state !== "running") return;
     if (!buffers.has(file)) {
       buffers.set(
         file,
@@ -79,6 +110,17 @@
 
   $effect(() => {
     if (audio && gain && board) gain.gain.value = board.volume / 100;
+  });
+
+  // A countdown's sound plays here when the time is up, and not on a board opened after that.
+  $effect(() => {
+    const watch = board?.stopwatch;
+    const file = board?.finishSound;
+    if (!board || !watch || !file || watch.startedAt === null || watch.countdown === null) return;
+    const left = watch.countdown - watch.ms - (board.now - watch.startedAt);
+    if (left <= 0) return;
+    const timer = setTimeout(() => play(file).catch(() => buffers.delete(file)), left);
+    return () => clearTimeout(timer);
   });
 
   // Safari on older iPads has the prefixed names only. An iPhone has neither.
@@ -198,16 +240,20 @@
       <p class="watch"><Stopwatch {...board.stopwatch} now={board.now} /></p>
     {/if}
 
+    {#if audio && !allowed}
+      <p class="tap">Tap the screen for sound</p>
+    {/if}
+
     <div class="controls">
       {#if board.sounds}
         <button
           type="button"
-          aria-label={audio ? "Turn sound off" : "Turn sound on"}
+          aria-label={audio && allowed ? "Turn sound off" : "Turn sound on"}
           onclick={toggleSound}
         >
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
             <path d="M3 9v6h4l5 5V4L7 9z" />
-            {#if audio}
+            {#if audio && allowed}
               <path class="line" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
             {:else}
               <path class="line" d="m16 9 5 6m0-6-5 6" />
@@ -489,6 +535,18 @@
     stroke: currentcolor;
     stroke-width: 2;
     stroke-linecap: round;
+  }
+
+  .tap {
+    position: fixed;
+    bottom: 64px;
+    left: 10px;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 70%);
+    color: #fff;
+    font-family: system-ui, sans-serif;
   }
 
   .watch {

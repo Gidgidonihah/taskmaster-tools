@@ -15,7 +15,10 @@ export interface Board {
   volume: number;
   /** The server's clock, which the stopwatch is read against. */
   now: number;
-  stopwatch: { startedAt: number | null; ms: number };
+  /** With a countdown, the time it counts down from. */
+  stopwatch: { startedAt: number | null; ms: number; countdown: number | null };
+  /** The file to play when a countdown reaches its end. */
+  finishSound: string | null;
   /** Lowest total first, as the scoreboard places them. In the order they joined while hidden. */
   players: {
     id: number;
@@ -30,6 +33,12 @@ export interface Board {
   tasks: { id: number; title: string; points: Record<number, number> }[];
 }
 
+export const showStopwatch = (game: Game) => ({
+  startedAt: game.stopwatchStartedAt,
+  ms: game.stopwatchMs,
+  countdown: game.countingDown ? game.countdownMs : null,
+});
+
 export function board(db: DatabaseSync, game: Game): Board {
   const ended = game.endedAt !== null;
   const hidden = game.hidden && !ended;
@@ -43,7 +52,8 @@ export function board(db: DatabaseSync, game: Game): Board {
     sounds: soundFiles().length > 0,
     volume: game.volume,
     now: Date.now(),
-    stopwatch: { startedAt: game.stopwatchStartedAt, ms: game.stopwatchMs },
+    stopwatch: showStopwatch(game),
+    finishSound: game.countingDown ? game.countdownSound : null,
     players: (hidden ? people : people.toSorted((a, b) => a.total - b.total)).map(
       ({ id, name, picture, total }) => ({
         id,

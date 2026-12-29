@@ -26,6 +26,7 @@ const migrations: ((db: DatabaseSync) => void)[] = [
   planTasks,
   hideScores,
   soundsAndStopwatch,
+  countdown,
 ];
 
 /** Opens the database, creating or upgrading it as needed. */
@@ -220,5 +221,16 @@ function soundsAndStopwatch(db: DatabaseSync) {
     ALTER TABLE games ADD COLUMN stopwatch_started_at INTEGER;
     -- What it had counted before that.
     ALTER TABLE games ADD COLUMN stopwatch_ms INTEGER NOT NULL DEFAULT 0;
+  `);
+}
+
+/** Version 6. The stopwatch can count down from a time and play a sound at the end. */
+function countdown(db: DatabaseSync) {
+  db.exec(`
+    -- The time last counted down from, which the host's form starts with.
+    ALTER TABLE games ADD COLUMN countdown_ms INTEGER NOT NULL DEFAULT 60000;
+    ALTER TABLE games ADD COLUMN countdown_sound TEXT;
+    -- Whether the stopwatch is counting down from that time now.
+    ALTER TABLE games ADD COLUMN counting_down INTEGER NOT NULL DEFAULT 0;
   `);
 }

@@ -2,7 +2,8 @@ import { fail, redirect } from "@sveltejs/kit";
 import * as v from "valibot";
 import { fields, readScores, TaskName } from "#lib/forms.ts";
 import { db } from "#lib/server/app.ts";
-import { setHidden, setVolume, stopwatch } from "#lib/server/games.ts";
+import { showStopwatch } from "#lib/server/board.ts";
+import { setHidden, setVolume, startCountdown, stopwatch } from "#lib/server/games.ts";
 import {
   done,
   hostedGame,
@@ -27,7 +28,9 @@ export const load: PageServerLoad = (event) => {
     volume: game.volume,
     // The server's clock, which the stopwatch is read against.
     now: Date.now(),
-    stopwatch: { startedAt: game.stopwatchStartedAt, ms: game.stopwatchMs },
+    stopwatch: showStopwatch(game),
+    countdownMs: game.countdownMs,
+    countdownSound: game.countdownSound,
     players: people,
     standings: people.toSorted((a, b) => b.total - a.total),
     planned: all.filter((task) => !task.scored).map(({ id, title }) => ({ id, title })),
@@ -98,6 +101,19 @@ export const actions: Actions = {
     const game = hostedGame(event, event.params.code);
     const { act } = fields(await event.request.formData());
     if (act === "start" || act === "stop" || act === "reset") stopwatch(db(), game.id, act);
+  },
+
+  countdown: async (event) => {
+    const game = hostedGame(event, event.params.code);
+    const { minutes, seconds, sound } = fields(await event.request.formData());
+    const ms = (Number(minutes || 0) * 60 + Number(seconds || 0)) * 1000;
+    // From one second to a hundred minutes.
+    if (!(ms >= 1000 && ms <= 6_000_000)) {
+      return fail(400, {
+        problems: { countdown: "Give a time between 1 second and 100 minutes." },
+      });
+    }
+    startCountdown(db(), game.id, ms, knownSound(sound));
   },
 
   hide: (event) => {
