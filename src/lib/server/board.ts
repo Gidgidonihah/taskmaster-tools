@@ -1,0 +1,56 @@
+import type { DatabaseSync } from "node:sqlite";
+import type { Game } from "./games.ts";
+import { players, tasks } from "./play.ts";
+
+/** Everything the scoreboard shows. The server decides what a hidden game gives away. */
+export interface Board {
+  name: string;
+  code: string;
+  ended: boolean;
+  hidden: boolean;
+  /** Lowest total first, as the scoreboard places them. In the order they joined while hidden. */
+  players: {
+    id: number;
+    name: string;
+    picture: string | null;
+    /** Null while the scores are hidden. */
+    total: number | null;
+    /** Has the highest total. Several players can. */
+    top: boolean;
+  }[];
+  /** The scored tasks with each player's points by player id. Only for an ended game. */
+  tasks: { id: number; title: string; points: Record<number, number> }[];
+}
+
+export function board(db: DatabaseSync, game: Game): Board {
+  const ended = game.endedAt !== null;
+  const hidden = game.hidden && !ended;
+  const people = players(db, game.id);
+  const best = Math.max(...people.map((player) => player.total));
+  return {
+    name: game.name,
+    code: game.code,
+    ended,
+    hidden,
+    players: (hidden ? people : people.toSorted((a, b) => a.total - b.total)).map(
+      ({ id, name, picture, total }) => ({
+        id,
+        name,
+        picture: picture && `/pictures/${encodeURIComponent(picture.split("/").pop() ?? "")}`,
+        total: hidden ? null : total,
+        top: !hidden && total === best,
+      }),
+    ),
+    tasks: ended
+      ? tasks(db, game.id)
+          .filter((task) => task.scored)
+          .map(({ id, title, scores }) => ({
+            id,
+            title,
+            points: Object.fromEntries(
+              scores.map(({ playerId, score, bonus }) => [playerId, score + bonus]),
+            ),
+          }))
+      : [],
+  };
+}
