@@ -64,6 +64,7 @@
         <ScoreRows players={data.players} {values} {problems} />
         <div class="actions">
           <button type="submit" class="big">Save scores</button>
+          <button type="reset" class="quiet">Clear the form</button>
         </div>
       </form>
 
