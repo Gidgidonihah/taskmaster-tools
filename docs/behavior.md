@@ -4,8 +4,7 @@ This is the checklist for the rebuild. It lists what the old app did, taken from
 its code and from running it, and what the new app does with each behavior:
 keep it, change it, or remove it. The last section lists what is new.
 
-The old code is on the `master` branch. Screenshots of it are in
-[legacy/](legacy/) .
+The old code is on the `master` branch.
 
 ## Words
 

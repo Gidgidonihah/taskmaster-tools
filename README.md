@@ -3,7 +3,7 @@
 A scoreboard for Taskmaster-style party games. A host enters scores on a phone
 or tablet, and the audience watches the scoreboard on a TV.
 
-![The scoreboard with five players](docs/screenshots/scoreboard.png)
+![The scoreboard with seven players and the show's look](docs/screenshots/scoreboard.jpg)
 
 ![The host's Score screen on a tablet](docs/screenshots/host.png)
 
@@ -58,7 +58,7 @@ link to it and show it as a QR code.
 
 The show's look (the background photo, the frame, the seal and the font)
 comes from the files in `material/theme` . Without them the scoreboard is
-plain, as in the picture above.
+plain: a dark wall, painted frames and the system's font.
 
 ## Sounds, stopwatch and full screen
 
@@ -169,7 +169,7 @@ built-in module, Biome, Vitest and Playwright.
 - `tests/` : the browser tests, which run in Chromium and WebKit
 - [docs/behavior.md](docs/behavior.md) : what the app before the rebuild did,
   and what this one does with each behavior
-- [docs/legacy/](docs/legacy/) : how the app before the rebuild looked
+- [docs/screenshots/](docs/screenshots/) : the pictures above, and whose photos they use
 
 ## License
 
