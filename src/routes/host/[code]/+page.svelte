@@ -3,11 +3,17 @@
   import Confirm from "#lib/Confirm.svelte";
   import Field from "#lib/Field.svelte";
   import ScoreRows from "#lib/ScoreRows.svelte";
+  import Stopwatch from "#lib/Stopwatch.svelte";
+  import { enhance } from "$app/forms";
   import type { PageProps } from "./$types";
 
   let { data, form }: PageProps = $props();
   const problems = $derived((form?.problems ?? {}) as Record<string, string>);
   const values = $derived((form?.values ?? {}) as Record<string, string>);
+
+  // The stopwatch and the sounds are sent without leaving the page, so that a
+  // half-entered task stays as it is.
+  const stay = enhance(() => ({ update }) => update({ reset: false }));
 </script>
 
 <svelte:head>
@@ -110,6 +116,49 @@
       {/if}
     </section>
 
+    <section aria-labelledby="watch-title">
+      <h2 id="watch-title">Stopwatch</h2>
+      <p class="clock"><Stopwatch {...data.stopwatch} now={data.now} /></p>
+      <form method="POST" action="?/watch" {@attach stay} class="actions">
+        {#if data.stopwatch.startedAt === null}
+          <button type="submit" name="act" value="start">Start</button>
+        {:else}
+          <button type="submit" name="act" value="stop">Stop</button>
+        {/if}
+        <button type="submit" name="act" value="reset" class="quiet">Reset</button>
+      </form>
+      <p class="hint">The scoreboard shows it while it runs, and until it is reset.</p>
+    </section>
+
+    {#if data.sounds.length > 0}
+      <section aria-labelledby="sounds-title">
+        <h2 id="sounds-title">Sounds</h2>
+        <p class="hint">A tap plays the sound on each scoreboard that has its sound turned on.</p>
+        <form method="POST" action="?/sound" {@attach stay} class="actions">
+          {#each data.sounds as sound (sound.file)}
+            <button type="submit" name="file" value={sound.file} class="quiet">{sound.label}</button>
+          {/each}
+        </form>
+        <form method="POST" action="?/quiet" {@attach stay} class="actions">
+          <button type="submit" class="quiet danger">Stop the sound</button>
+        </form>
+        <form method="POST" action="?/volume" {@attach stay} class="field volume">
+          <label for="volume">Volume</label>
+          <input
+            id="volume"
+            name="volume"
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            defaultValue={data.volume}
+            onchange={(event) => event.currentTarget.form?.requestSubmit()}
+          />
+          <noscript><button type="submit" class="quiet">Set volume</button></noscript>
+        </form>
+      </section>
+    {/if}
+
     <section aria-labelledby="scored-title">
       <h2 id="scored-title">Tasks so far</h2>
       {#if data.scored.length === 0}
@@ -157,6 +206,23 @@
   .total {
     font-size: var(--t-h2);
     font-variant-numeric: tabular-nums;
+  }
+
+  .clock {
+    margin: 0;
+    font-size: var(--t-h1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .volume {
+    margin-top: var(--s4);
+  }
+
+  input[type="range"] {
+    padding: 0;
+    border: 0;
+    background: none;
+    accent-color: var(--accent);
   }
 
   .reveal {

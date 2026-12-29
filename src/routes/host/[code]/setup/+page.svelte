@@ -126,6 +126,36 @@
   </section>
 </div>
 
+{#if data.sounds.length > 0 && !data.ended}
+  <section aria-labelledby="sounds-title">
+    <h2 id="sounds-title">Sounds</h2>
+    <form method="POST" action="?/sounds" class="card">
+      <p class="hint">The scoreboard can play a sound by itself. The Score screen has the rest.</p>
+      <div class="field">
+        <label for="score-sound">When scores are saved</label>
+        <select id="score-sound" name="score" value={data.scoreSound ?? ""}>
+          <option value="">No sound</option>
+          {#each data.sounds as sound (sound.file)}
+            <option value={sound.file}>{sound.label}</option>
+          {/each}
+        </select>
+      </div>
+      <div class="field">
+        <label for="winner-sound">When the game ends</label>
+        <select id="winner-sound" name="winner" value={data.winnerSound ?? ""}>
+          <option value="">No sound</option>
+          {#each data.sounds as sound (sound.file)}
+            <option value={sound.file}>{sound.label}</option>
+          {/each}
+        </select>
+      </div>
+      <div class="actions">
+        <button type="submit">Save sounds</button>
+      </div>
+    </form>
+  </section>
+{/if}
+
 <section aria-labelledby="game-title">
   <h2 id="game-title">This game</h2>
   <p class="hint">

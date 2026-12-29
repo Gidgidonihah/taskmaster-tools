@@ -3,6 +3,7 @@
   import { cubicInOut } from "svelte/easing";
   import { prefersReducedMotion } from "svelte/motion";
   import Avatar from "#lib/Avatar.svelte";
+  import Stopwatch from "#lib/Stopwatch.svelte";
   import Total from "#lib/Total.svelte";
   import type { PageProps } from "./$types";
 
@@ -24,6 +25,81 @@
       : standings.map((player) => `${player.name} ${player.total}`).join(", "),
   );
 
+  // Sound. A browser plays none until the page is touched, so it starts with a
+  // tap on the sound button. One sound plays at a time.
+  let audio = $state<AudioContext>();
+  let gain: GainNode | undefined;
+  let sounding: AudioBufferSourceNode | undefined;
+  // The file that is playing, which the tests read.
+  let playing = $state("");
+  const buffers = new Map<string, Promise<AudioBuffer>>();
+
+  function quiet() {
+    sounding?.stop();
+    sounding = undefined;
+    playing = "";
+  }
+
+  function toggleSound() {
+    if (audio) {
+      quiet();
+      audio.close();
+      audio = undefined;
+    } else {
+      audio = new AudioContext();
+      gain = audio.createGain();
+      gain.connect(audio.destination);
+    }
+  }
+
+  async function play(file: string) {
+    const context = audio;
+    if (!context || !gain) return;
+    if (!buffers.has(file)) {
+      buffers.set(
+        file,
+        fetch(`/show/sounds/${encodeURIComponent(file)}`)
+          .then((answer) => answer.arrayBuffer())
+          .then((bytes) => context.decodeAudioData(bytes)),
+      );
+    }
+    const buffer = await buffers.get(file);
+    if (!buffer || audio !== context) return;
+    quiet();
+    const next = context.createBufferSource();
+    next.buffer = buffer;
+    next.connect(gain);
+    next.onended = () => {
+      if (sounding === next) quiet();
+    };
+    next.start();
+    sounding = next;
+    playing = file;
+  }
+
+  $effect(() => {
+    if (audio && gain && board) gain.gain.value = board.volume / 100;
+  });
+
+  // Safari on older iPads has the prefixed names only. An iPhone has neither.
+  type Prefixed = { webkitRequestFullscreen?: () => void };
+  type PrefixedDocument = { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
+  let canFill = $state(false);
+  $effect(() => {
+    const page = document.documentElement as HTMLElement & Prefixed;
+    canFill = !!(page.requestFullscreen ?? page.webkitRequestFullscreen);
+  });
+
+  function toggleFullScreen() {
+    const page = document.documentElement as HTMLElement & Prefixed;
+    const all = document as Document & PrefixedDocument;
+    const change = (all.fullscreenElement ?? all.webkitFullscreenElement)
+      ? (all.exitFullscreen ?? all.webkitExitFullscreen)?.call(all)
+      : (page.requestFullscreen ?? page.webkitRequestFullscreen)?.call(page);
+    // A browser may refuse, and nothing is lost.
+    Promise.resolve(change).catch(() => {});
+  }
+
   $effect(() => {
     const address = `/${data.board.code}/events`;
     let source: EventSource;
@@ -33,6 +109,11 @@
       source.onmessage = (event) => {
         live = JSON.parse(event.data);
       };
+      source.addEventListener("sound", (event) => {
+        const { file, stop } = JSON.parse(event.data);
+        if (stop) quiet();
+        else play(file).catch(() => buffers.delete(file));
+      });
       // A browser connects again by itself after a dropped connection. It gives
       // up after an error answer, which a proxy sends while the server restarts.
       source.onerror = () => {
@@ -81,9 +162,13 @@
 
 <svelte:head>
   <title>{data.board.name} · TM-Tools</title>
+  <!-- Added to an iPad's home screen, the scoreboard opens without the browser's bars. -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="/show/theme/favicon/apple-touch-icon.png" />
 </svelte:head>
 
-<main class="board">
+<main class="board" data-playing={playing || undefined}>
   {#if board}
     <h1 class="sr">{board.name}</h1>
     <p class="sr" role="status">{spoken}</p>
@@ -109,7 +194,34 @@
       {/each}
     </ul>
 
+    {#if board.stopwatch.startedAt !== null || board.stopwatch.ms > 0}
+      <p class="watch"><Stopwatch {...board.stopwatch} now={board.now} /></p>
+    {/if}
+
     <div class="controls">
+      {#if board.sounds}
+        <button
+          type="button"
+          aria-label={audio ? "Turn sound off" : "Turn sound on"}
+          onclick={toggleSound}
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path d="M3 9v6h4l5 5V4L7 9z" />
+            {#if audio}
+              <path class="line" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+            {:else}
+              <path class="line" d="m16 9 5 6m0-6-5 6" />
+            {/if}
+          </svg>
+        </button>
+      {/if}
+      {#if canFill}
+        <button type="button" aria-label="Full screen" onclick={toggleFullScreen}>
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 0h2v5h-5v-2h3z" />
+          </svg>
+        </button>
+      {/if}
       <button type="button" commandfor="share" command="show-modal" aria-label="Show the QR code">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           <path
@@ -239,8 +351,8 @@
   @font-face {
     font-family: "Veteran Typewriter";
     src:
-      url("/theme/fonts/veteran_typewriter-webfont.woff2") format("woff2"),
-      url("/theme/fonts/veteran_typewriter-webfont.woff") format("woff");
+      url("/show/theme/fonts/veteran_typewriter-webfont.woff2") format("woff2"),
+      url("/show/theme/fonts/veteran_typewriter-webfont.woff") format("woff");
   }
 
   .board {
@@ -248,7 +360,7 @@
     inset: 0;
     overflow: auto;
     padding: 20px;
-    background: #2b2620 url("/theme/background.jpg") center / cover;
+    background: #2b2620 url("/show/theme/background.jpg") center / cover;
     font-family: "Veteran Typewriter", "Courier New", monospace;
   }
 
@@ -285,7 +397,7 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: url("/theme/frame.png") center / cover no-repeat;
+    background: url("/show/theme/frame.png") center / cover no-repeat;
     content: "";
   }
 
@@ -329,7 +441,7 @@
     display: grid;
     place-items: center;
     background:
-      url("/theme/seal.png") center / contain no-repeat,
+      url("/show/theme/seal.png") center / contain no-repeat,
       radial-gradient(closest-side, #9b2226 70%, transparent 72%);
     color: #fff;
     font-weight: bold;
@@ -370,6 +482,27 @@
 
   .controls svg {
     fill: currentcolor;
+  }
+
+  .controls .line {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .watch {
+    position: fixed;
+    bottom: 8vh;
+    left: 50%;
+    margin: 0;
+    padding: 0 0.3em;
+    border-radius: 0.1em;
+    background: rgb(0 0 0 / 60%);
+    color: #fff;
+    font-size: clamp(48px, 12vw, 220px);
+    line-height: 1.2;
+    translate: -50%;
   }
 
   .gone {

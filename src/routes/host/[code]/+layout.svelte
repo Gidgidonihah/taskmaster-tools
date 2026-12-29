@@ -20,6 +20,7 @@
     reopened: "The game is open again.",
     hidden: "The scoreboard now hides the scores.",
     shown: "The scoreboard shows the scores again.",
+    "sounds-saved": "The sounds are saved.",
   };
   const done = $derived(DONE[page.url.searchParams.get("did") ?? ""]);
   const base = $derived(`/host/${data.code}`);
