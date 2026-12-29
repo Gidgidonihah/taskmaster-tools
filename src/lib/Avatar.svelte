@@ -7,12 +7,14 @@
   }
 
   let { player, small = false }: Props = $props();
+  // From the name, so that a player keeps their color in every game.
+  const color = $derived([...player.name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 5);
 </script>
 
 {#if player.picture}
   <img class={["avatar", { small }]} src={player.picture} alt="" />
 {:else}
-  <span class={["avatar", `color-${player.id % 5}`, { small }]} aria-hidden="true">
+  <span class={["avatar", `color-${color}`, { small }]} aria-hidden="true">
     {player.name.slice(0, 1).toUpperCase()}
   </span>
 {/if}
