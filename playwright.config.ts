@@ -17,6 +17,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: "list",
+  expect: {
+    // Hiding the text cursor adds a style to the page, which the security header refuses.
+    toHaveScreenshot: { caret: "initial", maxDiffPixelRatio: 0.01 },
+  },
   use: {
     baseURL: ADMIN_SERVER,
     trace: "retain-on-failure",

@@ -9,15 +9,29 @@ import { ADMIN_PASSWORD } from "../playwright.config.ts";
  */
 export const test = base.extend<{ failOnErrors: undefined }>({
   failOnErrors: [
-    async ({ page }, use) => {
+    async ({ context, browserName }, use) => {
       const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(String(error)));
-      page.on("console", (message) => {
-        // A page that answers 400 or 404 on purpose is logged this way.
-        if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) {
-          errors.push(message.text());
-        }
-      });
+      // For each screenshot in WebKit, Playwright adds a style to the page, and the
+      // security header refuses it. Chromium runs the same tests and still fails on one.
+      const fromPlaywright = (text: string) =>
+        browserName === "webkit" && text.startsWith("Refused to apply a stylesheet");
+      // Every page of the test: a host's screen and a scoreboard are two.
+      const watch = (page: Page) => {
+        page.on("pageerror", (error) => errors.push(String(error)));
+        page.on("console", (message) => {
+          // A page that answers 400 or 404 on purpose is logged this way.
+          const text = message.text();
+          if (
+            message.type() === "error" &&
+            !text.startsWith("Failed to load resource") &&
+            !fromPlaywright(text)
+          ) {
+            errors.push(`${text} (${message.location().url})`);
+          }
+        });
+      };
+      for (const open of context.pages()) watch(open);
+      context.on("page", watch);
       await use(undefined);
       expect(errors).toEqual([]);
     },
